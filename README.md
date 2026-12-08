@@ -12,3 +12,8 @@ pnpm typecheck
 pnpm test
 node scripts/verify-repo.mjs
 ```
+
+A：陈清源
+B：步星辰
+C：唐浩力
+
