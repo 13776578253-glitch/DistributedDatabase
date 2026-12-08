@@ -1,0 +1,29 @@
+{
+  "name": "minidb-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.21.0"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo": "node scripts/demo.ts",
+    "experiment": "node scripts/experiment.ts",
+    "txn:experiment": "node scripts/transaction-experiment.ts",
+    "verify": "node scripts/verification-experiment.ts",
+    "membership": "node scripts/membership.ts",
+    "reset:destructive": "node scripts/reset.ts",
+    "console": "pnpm --filter minidb-console start",
+    "build:web": "pnpm --filter minidb-console build",
+    "test:console": "pnpm --filter minidb-console test",
+    "typecheck:console": "pnpm --filter minidb-console typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0",
+    "typescript": "5.9.3",
+    "vitest": "4.0.18"
+  }
+}

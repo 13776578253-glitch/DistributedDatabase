@@ -1,0 +1,7 @@
+/.scratch/
+node_modules/
+dist/
+coverage/
+/report/build/
+
+/.commandcode/
