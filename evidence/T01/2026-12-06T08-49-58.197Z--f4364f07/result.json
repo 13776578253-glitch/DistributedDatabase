@@ -1,0 +1,549 @@
+{
+  "experimentId": "T01",
+  "runId": "2026-12-06T08-49-58.197Z--f4364f07",
+  "startedAt": "2026-12-06T08:49:58.197Z",
+  "status": "PASS",
+  "assertionResults": [
+    {
+      "name": "transaction uses the dedicated project volume",
+      "passed": true,
+      "details": {
+        "container": "a4188183d92c307e9cf507e8d42054041678baadaefdc62dfc485e36b40dab3a",
+        "name": "txn-t01-f4364f07-boot-1",
+        "volume": "txn-t01-f4364f07_data",
+        "boot": 1
+      }
+    },
+    {
+      "name": "fault interrupted the HTTP response",
+      "passed": true,
+      "details": {
+        "point": "after-update-wal",
+        "path": "/txn/txn-2/put"
+      }
+    },
+    {
+      "name": "observed SIGKILL exit 137",
+      "passed": true,
+      "details": {
+        "container": "a4188183d92c307e9cf507e8d42054041678baadaefdc62dfc485e36b40dab3a",
+        "point": "after-update-wal",
+        "exit": "137",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-12-06T08:50:00.24503094Z",
+          "FinishedAt": "2026-12-06T08:50:01.246116191Z"
+        }
+      }
+    },
+    {
+      "name": "loser UPDATE is durable without COMMIT",
+      "passed": true,
+      "details": {
+        "point": "after-update-wal",
+        "loser": "txn-2",
+        "updateLsns": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "transaction uses the dedicated project volume",
+      "passed": true,
+      "details": {
+        "container": "3883c55aaabdff6845f9c28d782191e196a5b04ef8740a18c5d0fadfd7475a54",
+        "name": "txn-t01-f4364f07-boot-2",
+        "volume": "txn-t01-f4364f07_data",
+        "boot": 2,
+        "startupFault": "during-redo"
+      }
+    },
+    {
+      "name": "observed SIGKILL exit 137",
+      "passed": true,
+      "details": {
+        "container": "3883c55aaabdff6845f9c28d782191e196a5b04ef8740a18c5d0fadfd7475a54",
+        "point": "during-redo",
+        "exit": "137",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-12-06T08:50:02.254157592Z",
+          "FinishedAt": "2026-12-06T08:50:03.012317675Z"
+        }
+      }
+    },
+    {
+      "name": "transaction uses the dedicated project volume",
+      "passed": true,
+      "details": {
+        "container": "49f18629faf3d9dc0de3973e0754d7d1504e55df473cb624a0f32fb360b6d141",
+        "name": "txn-t01-f4364f07-boot-3",
+        "volume": "txn-t01-f4364f07_data",
+        "boot": 3
+      }
+    },
+    {
+      "name": "loser undone and earlier confirmed versions preserved",
+      "passed": true,
+      "details": {
+        "point": "after-update-wal",
+        "recovery": {
+          "checkpointLsn": null,
+          "analysisStartLsn": 1,
+          "redoStartLsn": 1,
+          "redoLsns": [],
+          "winners": [],
+          "losers": [
+            "txn-2"
+          ],
+          "undoneLsns": [
+            7
+          ]
+        },
+        "status": {
+          "commitSeq": 1,
+          "active": [],
+          "pending": 0,
+          "committed": 2,
+          "appliedLsn": 10,
+          "lastLsn": 10
+        },
+        "values": [
+          {
+            "found": true,
+            "value": "original"
+          },
+          {
+            "found": true,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fault interrupted the HTTP response",
+      "passed": true,
+      "details": {
+        "point": "after-update-data",
+        "path": "/txn/txn-3/put"
+      }
+    },
+    {
+      "name": "observed SIGKILL exit 137",
+      "passed": true,
+      "details": {
+        "container": "49f18629faf3d9dc0de3973e0754d7d1504e55df473cb624a0f32fb360b6d141",
+        "point": "after-update-data",
+        "exit": "137",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-12-06T08:50:04.013257533Z",
+          "FinishedAt": "2026-12-06T08:50:04.848970322Z"
+        }
+      }
+    },
+    {
+      "name": "loser UPDATE is durable without COMMIT",
+      "passed": true,
+      "details": {
+        "point": "after-update-data",
+        "loser": "txn-3",
+        "updateLsns": [
+          12
+        ]
+      }
+    },
+    {
+      "name": "transaction uses the dedicated project volume",
+      "passed": true,
+      "details": {
+        "container": "43d44055dab6db7622de173629f87e667394c92e307dfbab15a40107ef242ceb",
+        "name": "txn-t01-f4364f07-boot-4",
+        "volume": "txn-t01-f4364f07_data",
+        "boot": 4
+      }
+    },
+    {
+      "name": "loser undone and earlier confirmed versions preserved",
+      "passed": true,
+      "details": {
+        "point": "after-update-data",
+        "recovery": {
+          "checkpointLsn": null,
+          "analysisStartLsn": 1,
+          "redoStartLsn": 1,
+          "redoLsns": [],
+          "winners": [],
+          "losers": [
+            "txn-3"
+          ],
+          "undoneLsns": [
+            12
+          ]
+        },
+        "status": {
+          "commitSeq": 1,
+          "active": [],
+          "pending": 0,
+          "committed": 2,
+          "appliedLsn": 15,
+          "lastLsn": 15
+        },
+        "values": [
+          {
+            "found": true,
+            "value": "original"
+          },
+          {
+            "found": true,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fault interrupted the HTTP response",
+      "passed": true,
+      "details": {
+        "point": "before-commit-wal",
+        "path": "/txn/txn-4/commit"
+      }
+    },
+    {
+      "name": "observed SIGKILL exit 137",
+      "passed": true,
+      "details": {
+        "container": "43d44055dab6db7622de173629f87e667394c92e307dfbab15a40107ef242ceb",
+        "point": "before-commit-wal",
+        "exit": "137",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-12-06T08:50:05.867415975Z",
+          "FinishedAt": "2026-12-06T08:50:06.888119706Z"
+        }
+      }
+    },
+    {
+      "name": "loser UPDATE is durable without COMMIT",
+      "passed": true,
+      "details": {
+        "point": "before-commit-wal",
+        "loser": "txn-4",
+        "updateLsns": [
+          17,
+          18
+        ]
+      }
+    },
+    {
+      "name": "transaction uses the dedicated project volume",
+      "passed": true,
+      "details": {
+        "container": "8c7bd49eafa64d5b868fa5a74849aaa0a720933a00f0fc05559672372f4e0778",
+        "name": "txn-t01-f4364f07-boot-5",
+        "volume": "txn-t01-f4364f07_data",
+        "boot": 5
+      }
+    },
+    {
+      "name": "loser undone and earlier confirmed versions preserved",
+      "passed": true,
+      "details": {
+        "point": "before-commit-wal",
+        "recovery": {
+          "checkpointLsn": null,
+          "analysisStartLsn": 1,
+          "redoStartLsn": 1,
+          "redoLsns": [],
+          "winners": [],
+          "losers": [
+            "txn-4"
+          ],
+          "undoneLsns": [
+            18,
+            17
+          ]
+        },
+        "status": {
+          "commitSeq": 1,
+          "active": [],
+          "pending": 0,
+          "committed": 2,
+          "appliedLsn": 22,
+          "lastLsn": 22
+        },
+        "values": [
+          {
+            "found": true,
+            "value": "original"
+          },
+          {
+            "found": true,
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fault interrupted the HTTP response",
+      "passed": true,
+      "details": {
+        "point": "after-commit-wal",
+        "path": "/txn/txn-5/commit"
+      }
+    },
+    {
+      "name": "observed SIGKILL exit 137",
+      "passed": true,
+      "details": {
+        "container": "8c7bd49eafa64d5b868fa5a74849aaa0a720933a00f0fc05559672372f4e0778",
+        "point": "after-commit-wal",
+        "exit": "137",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-12-06T08:50:07.940452286Z",
+          "FinishedAt": "2026-12-06T08:50:08.905517582Z"
+        }
+      }
+    },
+    {
+      "name": "transaction uses the dedicated project volume",
+      "passed": true,
+      "details": {
+        "container": "69edff7c5fe669e201e64d104e69d192208f3196a01f27bd9bba11601c25651e",
+        "name": "txn-t01-f4364f07-boot-6",
+        "volume": "txn-t01-f4364f07_data",
+        "boot": 6
+      }
+    },
+    {
+      "name": "durable COMMIT redone atomically at its AS OF LSN",
+      "passed": true,
+      "details": {
+        "commit": {
+          "type": "COMMIT",
+          "txnId": "txn-5",
+          "commitSeq": 2,
+          "lsn": 26,
+          "prevLsn": 25
+        },
+        "recovery": {
+          "checkpointLsn": null,
+          "analysisStartLsn": 1,
+          "redoStartLsn": 1,
+          "redoLsns": [
+            26
+          ],
+          "winners": [
+            "txn-5"
+          ],
+          "losers": [],
+          "undoneLsns": []
+        },
+        "prior": [
+          {
+            "found": true,
+            "value": "original"
+          },
+          {
+            "found": true,
+            "value": 1
+          }
+        ],
+        "after": [
+          {
+            "found": true,
+            "value": "durable"
+          },
+          {
+            "found": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "fault interrupted the HTTP response",
+      "passed": true,
+      "details": {
+        "point": "during-checkpoint",
+        "path": "/internal/txn/checkpoint"
+      }
+    },
+    {
+      "name": "observed SIGKILL exit 137",
+      "passed": true,
+      "details": {
+        "container": "69edff7c5fe669e201e64d104e69d192208f3196a01f27bd9bba11601c25651e",
+        "point": "during-checkpoint",
+        "exit": "137",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-12-06T08:50:09.956945377Z",
+          "FinishedAt": "2026-12-06T08:50:10.869989553Z"
+        }
+      }
+    },
+    {
+      "name": "transaction uses the dedicated project volume",
+      "passed": true,
+      "details": {
+        "container": "8434b72f9357b5352e276d170643114f5fc664b1aca19f9d702879496faedbcd",
+        "name": "txn-t01-f4364f07-boot-7",
+        "volume": "txn-t01-f4364f07_data",
+        "boot": 7
+      }
+    },
+    {
+      "name": "interrupted checkpoint uses previous complete checkpoint",
+      "passed": true,
+      "details": {
+        "checkpoint": {
+          "type": "CHECKPOINT",
+          "beginLsn": 30,
+          "appliedLsn": 29,
+          "active": [
+            [
+              "txn-6",
+              29
+            ]
+          ],
+          "lsn": 31,
+          "prevLsn": null
+        },
+        "checkpointRecovery": {
+          "checkpointLsn": 31,
+          "analysisStartLsn": 32,
+          "redoStartLsn": 30,
+          "redoLsns": [],
+          "winners": [],
+          "losers": [
+            "txn-6"
+          ],
+          "undoneLsns": [
+            29
+          ]
+        },
+        "status": {
+          "commitSeq": 2,
+          "active": [],
+          "pending": 0,
+          "committed": 4,
+          "appliedLsn": 35,
+          "lastLsn": 35
+        },
+        "absent": {
+          "found": false
+        }
+      }
+    },
+    {
+      "name": "observed SIGKILL exit 137",
+      "passed": true,
+      "details": {
+        "container": "8434b72f9357b5352e276d170643114f5fc664b1aca19f9d702879496faedbcd",
+        "exit": "137",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-12-06T08:50:11.904530046Z",
+          "FinishedAt": "2026-12-06T08:50:12.888378966Z"
+        }
+      }
+    },
+    {
+      "name": "transaction uses the dedicated project volume",
+      "passed": true,
+      "details": {
+        "container": "f4e006f29254ce20d23eb896c2028e71943ff23fb8764a99ec9b89e7d0f1e30d",
+        "name": "txn-t01-f4364f07-boot-8",
+        "volume": "txn-t01-f4364f07_data",
+        "boot": 8
+      }
+    },
+    {
+      "name": "repeated restart preserves WAL and historical reads",
+      "passed": true,
+      "details": {
+        "repeated": {
+          "checkpointLsn": 31,
+          "analysisStartLsn": 32,
+          "redoStartLsn": 30,
+          "redoLsns": [],
+          "winners": [],
+          "losers": [],
+          "undoneLsns": []
+        },
+        "seedValue": {
+          "found": true,
+          "value": "original"
+        },
+        "current": {
+          "found": true,
+          "value": "durable"
+        }
+      }
+    }
+  ],
+  "evidencePaths": [
+    "command.txt",
+    "metadata.json",
+    "events.jsonl",
+    "raw.log",
+    "result.json"
+  ]
+}
