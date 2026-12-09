@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-06T08:47:53.712Z",
+  "endedAt": "2026-12-06T08:47:57.990Z",
+  "gitSha": "543a5803eb4b2b508af51b40d860581ef8ef0bde",
+  "gitDirty": true,
+  "parameters": {
+    "project": "minidb-lab",
+    "nodeIds": [
+      "raft-1",
+      "raft-2",
+      "raft-3",
+      "raft-4",
+      "raft-5"
+    ],
+    "electionLimitMs": 8000,
+    "targets": [
+      {
+        "nodeId": "raft-1",
+        "address": "http://127.0.0.1:18081"
+      },
+      {
+        "nodeId": "raft-2",
+        "address": "http://127.0.0.1:18082"
+      },
+      {
+        "nodeId": "raft-3",
+        "address": "http://127.0.0.1:18083"
+      },
+      {
+        "nodeId": "raft-4",
+        "address": "http://127.0.0.1:18084"
+      },
+      {
+        "nodeId": "raft-5",
+        "address": "http://127.0.0.1:18085"
+      }
+    ]
+  },
+  "environment": {
+    "imageId": "sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa",
+    "node": "v24.21.0"
+  }
+}
