@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-12-06T08:49:58.197Z",
+  "endedAt": "2026-12-06T08:50:15.409Z",
+  "gitSha": "543a5803eb4b2b508af51b40d860581ef8ef0bde",
+  "gitDirty": true,
+  "parameters": {
+    "signal": "SIGKILL",
+    "compose": "compose.transaction.yaml"
+  },
+  "environment": {
+    "image": "sha256:ee7dbd7e007a7e4b3632b4b3129be08d1344d565a200ccb5933594147fd55269",
+    "projects": [
+      "txn-t01-f4364f07"
+    ]
+  }
+}
