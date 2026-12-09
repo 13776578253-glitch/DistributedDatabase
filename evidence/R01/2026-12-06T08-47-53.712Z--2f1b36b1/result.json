@@ -1,0 +1,314 @@
+{
+  "experimentId": "R01",
+  "runId": "2026-12-06T08-47-53.712Z--2f1b36b1",
+  "startedAt": "2026-12-06T08:47:53.712Z",
+  "status": "PASS",
+  "assertionResults": [
+    {
+      "name": "put previous",
+      "passed": true,
+      "details": {
+        "runId": "2026-12-06T08-47-53.712Z--2f1b36b1",
+        "operationId": "1",
+        "engine": "raft",
+        "clientId": "writer",
+        "operation": {
+          "type": "put",
+          "key": "R01/2026-12-06T08-47-53.712Z--2f1b36b1",
+          "value": "previous"
+        },
+        "invocationNs": "10030931499800",
+        "responseNs": "10030954855200",
+        "httpStatus": 200,
+        "outcome": "ok",
+        "result": {
+          "stored": true
+        }
+      }
+    },
+    {
+      "name": "put confirmed",
+      "passed": true,
+      "details": {
+        "runId": "2026-12-06T08-47-53.712Z--2f1b36b1",
+        "operationId": "2",
+        "engine": "raft",
+        "clientId": "writer",
+        "operation": {
+          "type": "put",
+          "key": "R01/2026-12-06T08-47-53.712Z--2f1b36b1",
+          "value": "confirmed"
+        },
+        "invocationNs": "10030955590600",
+        "responseNs": "10030981043300",
+        "httpStatus": 200,
+        "outcome": "ok",
+        "result": {
+          "stored": true
+        }
+      }
+    },
+    {
+      "name": "killed by SIGKILL",
+      "passed": true,
+      "details": {
+        "exit": "137"
+      }
+    },
+    {
+      "name": "new leader elected",
+      "passed": true,
+      "details": {
+        "previous": "raft-5",
+        "next": "raft-3",
+        "previousTerm": 856,
+        "term": 857,
+        "elapsedMs": 829.5998000000001
+      }
+    },
+    {
+      "name": "quorum read returns the latest confirmed write",
+      "passed": true,
+      "details": {
+        "runId": "2026-12-06T08-47-53.712Z--2f1b36b1",
+        "operationId": "3",
+        "engine": "raft",
+        "clientId": "reader",
+        "operation": {
+          "type": "get",
+          "key": "R01/2026-12-06T08-47-53.712Z--2f1b36b1"
+        },
+        "invocationNs": "10031957962500",
+        "responseNs": "10031962357800",
+        "httpStatus": 200,
+        "outcome": "ok",
+        "result": {
+          "found": true,
+          "value": "confirmed"
+        }
+      }
+    },
+    {
+      "name": "restarted node converges",
+      "passed": true,
+      "details": {
+        "nodeId": "raft-5",
+        "recoveryMs": 2799.9996,
+        "nodes": [
+          {
+            "nodeId": "raft-1",
+            "role": "follower",
+            "term": 859,
+            "leader": "raft-4",
+            "commitIndex": 192523,
+            "lastApplied": 192523,
+            "logLength": 192523,
+            "snapshotIndex": 0,
+            "snapshotTerm": 0,
+            "retainedEntries": 192523,
+            "committedTerm": 859,
+            "membership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "appliedMembership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "voter": true,
+            "ready": false,
+            "committedDigest": "e50d35af9970bd9ef8f1b397be887dd8c4199f49b24aaca79806507228c20cd0",
+            "appliedDigest": "643e1c1962be80d6c28ac94c0a8e486f4adad89259f4dade901e96501f2fae5a"
+          },
+          {
+            "nodeId": "raft-2",
+            "role": "follower",
+            "term": 859,
+            "leader": "raft-4",
+            "commitIndex": 192523,
+            "lastApplied": 192523,
+            "logLength": 192523,
+            "snapshotIndex": 0,
+            "snapshotTerm": 0,
+            "retainedEntries": 192523,
+            "committedTerm": 859,
+            "membership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "appliedMembership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "voter": true,
+            "ready": false,
+            "committedDigest": "e50d35af9970bd9ef8f1b397be887dd8c4199f49b24aaca79806507228c20cd0",
+            "appliedDigest": "643e1c1962be80d6c28ac94c0a8e486f4adad89259f4dade901e96501f2fae5a"
+          },
+          {
+            "nodeId": "raft-3",
+            "role": "follower",
+            "term": 859,
+            "leader": "raft-4",
+            "commitIndex": 192523,
+            "lastApplied": 192523,
+            "logLength": 192523,
+            "snapshotIndex": 0,
+            "snapshotTerm": 0,
+            "retainedEntries": 192523,
+            "committedTerm": 859,
+            "membership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "appliedMembership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "voter": true,
+            "ready": false,
+            "committedDigest": "e50d35af9970bd9ef8f1b397be887dd8c4199f49b24aaca79806507228c20cd0",
+            "appliedDigest": "643e1c1962be80d6c28ac94c0a8e486f4adad89259f4dade901e96501f2fae5a"
+          },
+          {
+            "nodeId": "raft-4",
+            "role": "leader",
+            "term": 859,
+            "leader": "raft-4",
+            "commitIndex": 192523,
+            "lastApplied": 192523,
+            "logLength": 192523,
+            "snapshotIndex": 0,
+            "snapshotTerm": 0,
+            "retainedEntries": 192523,
+            "committedTerm": 859,
+            "membership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "appliedMembership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "voter": true,
+            "ready": true,
+            "committedDigest": "e50d35af9970bd9ef8f1b397be887dd8c4199f49b24aaca79806507228c20cd0",
+            "appliedDigest": "643e1c1962be80d6c28ac94c0a8e486f4adad89259f4dade901e96501f2fae5a"
+          },
+          {
+            "nodeId": "raft-5",
+            "role": "follower",
+            "term": 859,
+            "leader": "raft-4",
+            "commitIndex": 192523,
+            "lastApplied": 192523,
+            "logLength": 192523,
+            "snapshotIndex": 0,
+            "snapshotTerm": 0,
+            "retainedEntries": 192523,
+            "committedTerm": 859,
+            "membership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "appliedMembership": {
+              "index": 0,
+              "configuration": {
+                "voters": [
+                  "raft-1",
+                  "raft-2",
+                  "raft-3",
+                  "raft-4",
+                  "raft-5"
+                ]
+              }
+            },
+            "voter": true,
+            "ready": false,
+            "committedDigest": "e50d35af9970bd9ef8f1b397be887dd8c4199f49b24aaca79806507228c20cd0",
+            "appliedDigest": "643e1c1962be80d6c28ac94c0a8e486f4adad89259f4dade901e96501f2fae5a"
+          }
+        ]
+      }
+    }
+  ],
+  "evidencePaths": [
+    "command.txt",
+    "metadata.json",
+    "events.jsonl",
+    "raw.log",
+    "result.json"
+  ]
+}

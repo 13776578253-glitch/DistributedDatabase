@@ -1,0 +1,191 @@
+> docker compose config --quiet
+
+> docker volume create minidb-lab-raft-1
+minidb-lab-raft-1
+
+> docker volume create minidb-lab-raft-2
+minidb-lab-raft-2
+
+> docker volume create minidb-lab-raft-3
+minidb-lab-raft-3
+
+> docker volume create minidb-lab-raft-4
+minidb-lab-raft-4
+
+> docker volume create minidb-lab-raft-5
+minidb-lab-raft-5
+
+> docker compose build --provenance=false raft-1
+#1 [internal] load local bake definitions
+#1 reading from stdin 670B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 151B done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/node:24.21.0-bookworm-slim
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 90B 0.0s done
+#4 DONE 0.1s
+
+#5 [1/4] FROM docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+#5 resolve docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 0.1s done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 121.31kB 0.0s done
+#6 DONE 0.2s
+
+#7 [2/4] WORKDIR /app
+#7 CACHED
+
+#8 [3/4] COPY package.json ./
+#8 DONE 0.1s
+
+#9 [4/4] COPY src ./src
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.3s done
+#10 exporting manifest sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa 0.0s done
+#10 exporting config sha256:20cb74c49a5ad4c77617d6a15bdb5fd6fab4b4a385b5c4b7516772c8bf996a81
+#10 exporting config sha256:20cb74c49a5ad4c77617d6a15bdb5fd6fab4b4a385b5c4b7516772c8bf996a81 0.0s done
+#10 naming to docker.io/library/minidb-lab:local done
+#10 unpacking to docker.io/library/minidb-lab:local 0.1s done
+#10 DONE 0.5s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image minidb-lab:local Building 
+ Image minidb-lab:local Built 
+
+> docker compose up -d --no-build --force-recreate --wait --wait-timeout 60
+ Container minidb-lab-raft-1-1 Recreate 
+ Container minidb-lab-raft-2-1 Recreate 
+ Container minidb-lab-raft-4-1 Recreate 
+ Container minidb-lab-raft-3-1 Recreate 
+ Container minidb-lab-raft-5-1 Recreate 
+ Container minidb-lab-raft-4-1 Recreated 
+ Container minidb-lab-raft-3-1 Recreated 
+ Container minidb-lab-raft-1-1 Recreated 
+ Container minidb-lab-raft-5-1 Recreated 
+ Container minidb-lab-raft-2-1 Recreated 
+ Container minidb-lab-raft-1-1 Starting 
+ Container minidb-lab-raft-4-1 Starting 
+ Container minidb-lab-raft-3-1 Starting 
+ Container minidb-lab-raft-5-1 Starting 
+ Container minidb-lab-raft-2-1 Starting 
+ Container minidb-lab-raft-5-1 Started 
+ Container minidb-lab-raft-1-1 Started 
+ Container minidb-lab-raft-4-1 Started 
+ Container minidb-lab-raft-3-1 Started 
+ Container minidb-lab-raft-2-1 Started 
+ Container minidb-lab-raft-5-1 Waiting 
+ Container minidb-lab-raft-1-1 Waiting 
+ Container minidb-lab-raft-2-1 Waiting 
+ Container minidb-lab-raft-3-1 Waiting 
+ Container minidb-lab-raft-4-1 Waiting 
+ Container minidb-lab-raft-5-1 Healthy 
+ Container minidb-lab-raft-4-1 Healthy 
+ Container minidb-lab-raft-1-1 Healthy 
+ Container minidb-lab-raft-3-1 Healthy 
+ Container minidb-lab-raft-2-1 Healthy 
+
+> docker image inspect minidb-lab:local --format {{.Id}}
+sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa
+
+> docker compose ps -q raft-1
+c058b8932aa3e48eae27aa4e991cbd3a96649efbc204ceb0bbef335f0ac444f6
+
+> docker inspect c058b8932aa3e48eae27aa4e991cbd3a96649efbc204ceb0bbef335f0ac444f6 --format {{.Image}}
+sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa
+
+> docker inspect c058b8932aa3e48eae27aa4e991cbd3a96649efbc204ceb0bbef335f0ac444f6 --format {{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}
+minidb-lab-raft-1
+
+> docker compose ps -q raft-2
+ba77e35e2bed66be459f4db2dd98a3f85f68d05d171f83f587a1fc4087d3ff26
+
+> docker inspect ba77e35e2bed66be459f4db2dd98a3f85f68d05d171f83f587a1fc4087d3ff26 --format {{.Image}}
+sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa
+
+> docker inspect ba77e35e2bed66be459f4db2dd98a3f85f68d05d171f83f587a1fc4087d3ff26 --format {{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}
+minidb-lab-raft-2
+
+> docker compose ps -q raft-3
+1cb0cec0cea52c77cf3fecc9ab33960ad0bb247f819cb81059e0ebecbb2fb0e8
+
+> docker inspect 1cb0cec0cea52c77cf3fecc9ab33960ad0bb247f819cb81059e0ebecbb2fb0e8 --format {{.Image}}
+sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa
+
+> docker inspect 1cb0cec0cea52c77cf3fecc9ab33960ad0bb247f819cb81059e0ebecbb2fb0e8 --format {{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}
+minidb-lab-raft-3
+
+> docker compose ps -q raft-4
+18402336d5d70881179846fb82be24bcffb83eb8aec253d21f3a948c3f3904a8
+
+> docker inspect 18402336d5d70881179846fb82be24bcffb83eb8aec253d21f3a948c3f3904a8 --format {{.Image}}
+sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa
+
+> docker inspect 18402336d5d70881179846fb82be24bcffb83eb8aec253d21f3a948c3f3904a8 --format {{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}
+minidb-lab-raft-4
+
+> docker compose ps -q raft-5
+4d7fd9a9bf847d37b29610c2fa7d9c93bd862ec0b282135f339404ec1039586b
+
+> docker inspect 4d7fd9a9bf847d37b29610c2fa7d9c93bd862ec0b282135f339404ec1039586b --format {{.Image}}
+sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa
+
+> docker inspect 4d7fd9a9bf847d37b29610c2fa7d9c93bd862ec0b282135f339404ec1039586b --format {{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}
+minidb-lab-raft-5
+
+> docker compose logs --no-color
+raft-3-1  | {"kind":"raft.role","nodeId":"raft-3","role":"follower","term":841,"leader":null}
+raft-3-1  | {"kind":"raft.role","nodeId":"raft-3","role":"follower","term":856,"leader":"raft-5"}
+raft-4-1  | {"kind":"raft.role","nodeId":"raft-4","role":"follower","term":848,"leader":null}
+raft-4-1  | {"kind":"raft.role","nodeId":"raft-4","role":"follower","term":856,"leader":null}
+raft-4-1  | {"kind":"raft.role","nodeId":"raft-4","role":"follower","term":856,"leader":"raft-5"}
+raft-2-1  | {"kind":"raft.role","nodeId":"raft-2","role":"follower","term":841,"leader":null}
+raft-2-1  | {"kind":"raft.role","nodeId":"raft-2","role":"follower","term":856,"leader":"raft-5"}
+raft-5-1  | {"kind":"raft.role","nodeId":"raft-5","role":"follower","term":854,"leader":null}
+raft-5-1  | {"kind":"raft.role","nodeId":"raft-5","role":"candidate","term":855,"leader":null}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-1","from":"raft-5","to":"raft-1","accepted":true,"request":{"kind":"vote","term":855,"lastLogIndex":192516,"lastLogTerm":841},"reply":{"kind":"vote","term":855,"granted":true}}
+raft-5-1  | {"kind":"raft.role","nodeId":"raft-5","role":"candidate","term":856,"leader":null}
+raft-1-1  | {"kind":"raft.role","nodeId":"raft-1","role":"follower","term":840,"leader":null}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-2","from":"raft-5","to":"raft-1","accepted":true,"request":{"kind":"vote","term":856,"lastLogIndex":192516,"lastLogTerm":841},"reply":{"kind":"vote","term":856,"granted":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-3","from":"raft-5","to":"raft-4","accepted":true,"request":{"kind":"vote","term":856,"lastLogIndex":192516,"lastLogTerm":841},"reply":{"kind":"vote","term":856,"granted":true}}
+raft-1-1  | {"kind":"raft.role","nodeId":"raft-1","role":"follower","term":855,"leader":null}
+raft-1-1  | {"kind":"raft.role","nodeId":"raft-1","role":"follower","term":856,"leader":null}
+raft-5-1  | {"kind":"raft.role","nodeId":"raft-5","role":"leader","term":856,"leader":"raft-5"}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-4","from":"raft-5","to":"raft-1","accepted":false,"request":{"kind":"append","term":856,"prevLogIndex":192516,"prevLogTerm":841,"entries":[{"term":856,"command":{"type":"noop"}}],"leaderCommit":0},"reply":{"kind":"append","term":856,"success":false,"nextIndex":192507}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-5","from":"raft-5","to":"raft-3","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192516,"prevLogTerm":841,"entries":[{"term":856,"command":{"type":"noop"}}],"leaderCommit":0},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-6","from":"raft-5","to":"raft-4","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192516,"prevLogTerm":841,"entries":[{"term":856,"command":{"type":"noop"}}],"leaderCommit":0},"reply":{"kind":"append","term":856,"success":true}}
+raft-1-1  | {"kind":"raft.role","nodeId":"raft-1","role":"follower","term":856,"leader":"raft-5"}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-9","from":"raft-5","to":"raft-1","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192506,"prevLogTerm":840,"entries":[{"term":841,"command":{"type":"noop"}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k1","value":241}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k2","value":242}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k3","value":243}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k5","value":245}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k6","value":246}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k7","value":247}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k8","value":248}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k10","value":250}},{"term":841,"command":{"type":"delete","key":"demo/demo-mwg3kfbh-exhf/k11"}},{"term":856,"command":{"type":"noop"}}],"leaderCommit":0},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-10","from":"raft-5","to":"raft-1","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192506,"prevLogTerm":840,"entries":[{"term":841,"command":{"type":"noop"}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k1","value":241}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k2","value":242}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k3","value":243}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k5","value":245}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k6","value":246}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k7","value":247}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k8","value":248}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k10","value":250}},{"term":841,"command":{"type":"delete","key":"demo/demo-mwg3kfbh-exhf/k11"}},{"term":856,"command":{"type":"noop"}}],"leaderCommit":192517},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-23","from":"raft-5","to":"raft-2","accepted":false,"request":{"kind":"append","term":856,"prevLogIndex":192516,"prevLogTerm":841,"entries":[{"term":856,"command":{"type":"noop"}}],"leaderCommit":192517},"reply":{"kind":"append","term":856,"success":false,"nextIndex":192513}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-24","from":"raft-5","to":"raft-2","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192512,"prevLogTerm":841,"entries":[{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k7","value":247}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k8","value":248}},{"term":841,"command":{"type":"put","key":"demo/demo-mwg3kfbh-exhf/k10","value":250}},{"term":841,"command":{"type":"delete","key":"demo/demo-mwg3kfbh-exhf/k11"}},{"term":856,"command":{"type":"noop"}}],"leaderCommit":192517},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.write.batch","nodeId":"raft-5","term":856,"size":1,"firstIndex":192518,"lastIndex":192518}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-217","from":"raft-5","to":"raft-3","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192517,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"put","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08","value":null}}],"leaderCommit":192517},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-218","from":"raft-5","to":"raft-1","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192517,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"put","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08","value":null}}],"leaderCommit":192517},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.client.write","nodeId":"raft-5","op":"put","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08","term":856,"commitIndex":192518,"lastApplied":192518}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-219","from":"raft-5","to":"raft-2","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192517,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"put","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08","value":null}}],"leaderCommit":192517},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-220","from":"raft-5","to":"raft-4","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192517,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"put","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08","value":null}}],"leaderCommit":192517},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-222","from":"raft-5","to":"raft-1","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[],"leaderCommit":192518,"readId":1},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-224","from":"raft-5","to":"raft-3","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[],"leaderCommit":192518,"readId":1},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-225","from":"raft-5","to":"raft-2","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192517,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"put","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08","value":null}}],"leaderCommit":192518},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.write.batch","nodeId":"raft-5","term":856,"size":1,"firstIndex":192519,"lastIndex":192519}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-226","from":"raft-5","to":"raft-2","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[],"leaderCommit":192518,"readId":1},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-227","from":"raft-5","to":"raft-4","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192517,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"put","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08","value":null}}],"leaderCommit":192518},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-228","from":"raft-5","to":"raft-3","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"delete","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08"}}],"leaderCommit":192518},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-229","from":"raft-5","to":"raft-1","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"delete","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08"}}],"leaderCommit":192518},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.client.write","nodeId":"raft-5","op":"delete","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08","term":856,"commitIndex":192519,"lastApplied":192519}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-232","from":"raft-5","to":"raft-2","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"delete","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08"}}],"leaderCommit":192518},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-233","from":"raft-5","to":"raft-4","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"delete","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08"}}],"leaderCommit":192518},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-234","from":"raft-5","to":"raft-2","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"delete","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08"}}],"leaderCommit":192519},"reply":{"kind":"append","term":856,"success":true}}
+raft-5-1  | {"kind":"raft.rpc","rpcId":"raft-5-235","from":"raft-5","to":"raft-4","accepted":true,"request":{"kind":"append","term":856,"prevLogIndex":192518,"prevLogTerm":856,"entries":[{"term":856,"command":{"type":"delete","key":"smoke/2026-12-06T08-47-08.985Z--c7b49a08"}}],"leaderCommit":192519},"reply":{"kind":"append","term":856,"success":true}}
+

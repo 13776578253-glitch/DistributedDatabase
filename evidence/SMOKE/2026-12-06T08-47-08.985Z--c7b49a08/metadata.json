@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-12-06T08:47:08.985Z",
+  "endedAt": "2026-12-06T08:47:20.314Z",
+  "gitSha": "543a5803eb4b2b508af51b40d860581ef8ef0bde",
+  "gitDirty": true,
+  "parameters": {
+    "mode": "raft-smoke",
+    "nodeIds": [
+      "raft-1",
+      "raft-2",
+      "raft-3",
+      "raft-4",
+      "raft-5"
+    ],
+    "image": "minidb-lab:local",
+    "project": "minidb-lab"
+  },
+  "environment": {
+    "node": "v24.21.0",
+    "imageId": "sha256:83b47724dfab3438f6a9a85377ccb1a900c2dff8e9fae93bdbacad0f4271cbfa"
+  }
+}

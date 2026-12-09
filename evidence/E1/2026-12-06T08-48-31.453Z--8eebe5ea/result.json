@@ -1,0 +1,583 @@
+{
+  "experimentId": "E1",
+  "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+  "startedAt": "2026-12-06T08:48:31.453Z",
+  "status": "PASS",
+  "assertionResults": [
+    {
+      "name": "load group 1 confirmed",
+      "passed": true,
+      "details": {
+        "offset": 0,
+        "count": 16,
+        "failed": []
+      }
+    },
+    {
+      "name": "load group 2 confirmed",
+      "passed": true,
+      "details": {
+        "offset": 16,
+        "count": 16,
+        "failed": []
+      }
+    },
+    {
+      "name": "load group 3 confirmed",
+      "passed": true,
+      "details": {
+        "offset": 32,
+        "count": 16,
+        "failed": []
+      }
+    },
+    {
+      "name": "load group 4 confirmed",
+      "passed": true,
+      "details": {
+        "offset": 48,
+        "count": 16,
+        "failed": []
+      }
+    },
+    {
+      "name": "load group 5 confirmed",
+      "passed": true,
+      "details": {
+        "offset": 64,
+        "count": 16,
+        "failed": []
+      }
+    },
+    {
+      "name": "load group 6 confirmed",
+      "passed": true,
+      "details": {
+        "offset": 80,
+        "count": 16,
+        "failed": []
+      }
+    },
+    {
+      "name": "load group 7 confirmed",
+      "passed": true,
+      "details": {
+        "offset": 96,
+        "count": 16,
+        "failed": []
+      }
+    },
+    {
+      "name": "load group 8 confirmed",
+      "passed": true,
+      "details": {
+        "offset": 112,
+        "count": 16,
+        "failed": []
+      }
+    },
+    {
+      "name": "concurrent requests used fewer local transactions than entries",
+      "passed": true,
+      "details": {
+        "count": 128,
+        "concurrent": 16,
+        "elapsedMs": 301.04130000000004,
+        "operationsPerSecond": 425.1908292981727,
+        "p50Ms": 26.6695,
+        "p95Ms": 52.6438,
+        "p99Ms": 53.3918,
+        "localTransactions": 10,
+        "maxBatch": 16,
+        "batchSizes": [
+          3,
+          11,
+          2,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "name": "batch leader stopped by SIGKILL",
+      "passed": true,
+      "details": {
+        "exit": "137"
+      }
+    },
+    {
+      "name": "all unconfirmed writes report unknown outcome",
+      "passed": true,
+      "details": [
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "129",
+            "engine": "raft",
+            "clientId": "pending-0",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/0",
+              "value": 0
+            },
+            "invocationNs": "10069205676000",
+            "responseNs": "10070343724800",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "130",
+            "engine": "raft",
+            "clientId": "pending-1",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/1",
+              "value": 1
+            },
+            "invocationNs": "10069206072700",
+            "responseNs": "10070344338500",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "131",
+            "engine": "raft",
+            "clientId": "pending-2",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/2",
+              "value": 2
+            },
+            "invocationNs": "10069206391300",
+            "responseNs": "10070344044800",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "132",
+            "engine": "raft",
+            "clientId": "pending-3",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/3",
+              "value": 3
+            },
+            "invocationNs": "10069206686200",
+            "responseNs": "10070343285700",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "133",
+            "engine": "raft",
+            "clientId": "pending-4",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/4",
+              "value": 4
+            },
+            "invocationNs": "10069207001300",
+            "responseNs": "10070344659200",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "134",
+            "engine": "raft",
+            "clientId": "pending-5",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/5",
+              "value": 5
+            },
+            "invocationNs": "10069207291700",
+            "responseNs": "10070344955700",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "135",
+            "engine": "raft",
+            "clientId": "pending-6",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/6",
+              "value": 6
+            },
+            "invocationNs": "10069207564700",
+            "responseNs": "10070345549700",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "136",
+            "engine": "raft",
+            "clientId": "pending-7",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/7",
+              "value": 7
+            },
+            "invocationNs": "10069207841700",
+            "responseNs": "10070345227200",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "137",
+            "engine": "raft",
+            "clientId": "pending-8",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/8",
+              "value": 8
+            },
+            "invocationNs": "10069208198700",
+            "responseNs": "10070346598500",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "138",
+            "engine": "raft",
+            "clientId": "pending-9",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/9",
+              "value": 9
+            },
+            "invocationNs": "10069208543600",
+            "responseNs": "10070345863800",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "139",
+            "engine": "raft",
+            "clientId": "pending-10",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/10",
+              "value": 10
+            },
+            "invocationNs": "10069208890800",
+            "responseNs": "10070346919000",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+            "operationId": "140",
+            "engine": "raft",
+            "clientId": "pending-11",
+            "operation": {
+              "type": "put",
+              "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/11",
+              "value": 11
+            },
+            "invocationNs": "10069209182900",
+            "responseNs": "10070346248500",
+            "outcome": "unknown",
+            "errorCode": "UNKNOWN_OUTCOME"
+          }
+        }
+      ]
+    },
+    {
+      "name": "majority commits after the batch crash",
+      "passed": true,
+      "details": {
+        "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+        "operationId": "141",
+        "engine": "raft",
+        "clientId": "new-leader",
+        "operation": {
+          "type": "put",
+          "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/barrier",
+          "value": "majority"
+        },
+        "invocationNs": "10070408525000",
+        "responseNs": "10070439089100",
+        "httpStatus": 200,
+        "outcome": "ok",
+        "result": {
+          "stored": true
+        }
+      }
+    },
+    {
+      "name": "all confirmed batch entries survive",
+      "passed": true,
+      "details": {
+        "count": 128,
+        "mismatched": []
+      }
+    },
+    {
+      "name": "minority-only suffix is removed after healing",
+      "passed": true,
+      "details": [
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "270",
+          "engine": "raft",
+          "clientId": "check-pending-0",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/0"
+          },
+          "invocationNs": "10073685100800",
+          "responseNs": "10073696578700",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "271",
+          "engine": "raft",
+          "clientId": "check-pending-1",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/1"
+          },
+          "invocationNs": "10073685723300",
+          "responseNs": "10073698966400",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "272",
+          "engine": "raft",
+          "clientId": "check-pending-2",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/2"
+          },
+          "invocationNs": "10073686260300",
+          "responseNs": "10073699879100",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "273",
+          "engine": "raft",
+          "clientId": "check-pending-3",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/3"
+          },
+          "invocationNs": "10073686755600",
+          "responseNs": "10073705496900",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "274",
+          "engine": "raft",
+          "clientId": "check-pending-4",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/4"
+          },
+          "invocationNs": "10073687268400",
+          "responseNs": "10073700585400",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "275",
+          "engine": "raft",
+          "clientId": "check-pending-5",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/5"
+          },
+          "invocationNs": "10073687767700",
+          "responseNs": "10073701304400",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "276",
+          "engine": "raft",
+          "clientId": "check-pending-6",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/6"
+          },
+          "invocationNs": "10073688235100",
+          "responseNs": "10073703968700",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "277",
+          "engine": "raft",
+          "clientId": "check-pending-7",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/7"
+          },
+          "invocationNs": "10073688713800",
+          "responseNs": "10073702654700",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "278",
+          "engine": "raft",
+          "clientId": "check-pending-8",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/8"
+          },
+          "invocationNs": "10073689385200",
+          "responseNs": "10073704731900",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "279",
+          "engine": "raft",
+          "clientId": "check-pending-9",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/9"
+          },
+          "invocationNs": "10073690174700",
+          "responseNs": "10073706184200",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "280",
+          "engine": "raft",
+          "clientId": "check-pending-10",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/10"
+          },
+          "invocationNs": "10073691114300",
+          "responseNs": "10073706928200",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        },
+        {
+          "runId": "2026-12-06T08-48-31.453Z--8eebe5ea",
+          "operationId": "281",
+          "engine": "raft",
+          "clientId": "check-pending-11",
+          "operation": {
+            "type": "get",
+            "key": "E1/2026-12-06T08-48-31.453Z--8eebe5ea/pending/11"
+          },
+          "invocationNs": "10073691847700",
+          "responseNs": "10073707662900",
+          "httpStatus": 200,
+          "outcome": "ok",
+          "result": {
+            "found": false
+          }
+        }
+      ]
+    }
+  ],
+  "evidencePaths": [
+    "command.txt",
+    "metadata.json",
+    "events.jsonl",
+    "raw.log",
+    "result.json"
+  ]
+}
