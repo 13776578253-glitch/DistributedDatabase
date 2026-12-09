@@ -1,0 +1,79 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{ctex}
+\usepackage{fontspec}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[BoldFont=SimHei]{SimSun}
+  \setCJKfamilyfont{hei}[BoldFont=SimHei]{SimHei}
+}{
+  \setCJKmainfont[Extension=.otf,BoldFont=FandolSong-Bold]{FandolSong-Regular}
+  \setCJKfamilyfont{hei}[Extension=.otf]{FandolHei-Regular}
+}
+\newcommand{\Hei}{\CJKfamily{hei}\bfseries}
+
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cAmber}{HTML}{B45309}
+\definecolor{cRed}{HTML}{B91C1C}
+\definecolor{cSlate}{HTML}{334155}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  nd/.style={circle, draw=#1, fill=#1!12, line width=0.85pt, minimum size=1.22cm, align=center, font=\scriptsize},
+  step/.style={draw=#1, fill=#1!8, rounded corners=2.5pt, line width=0.75pt, align=center, inner sep=4pt, font=\scriptsize},
+  arr/.style={-{Stealth[length=4.5pt,width=3.6pt]}, line width=0.75pt, draw=#1},
+]
+
+% === Left half: 5-node Raft fault topology (accurately separating R02 partition vs R01 kill) ===
+\node[font=\footnotesize\Hei, text=cBlue, anchor=west] at (-0.4, 4.55) {(a) 五节点 Raft 分区与崩溃注入模型（R02 / E2 与 R01 / E1）};
+
+% Majority group (3 nodes)
+\node[nd=cBlue] (m1) at (0.85, 3.25) {{\Hei 多数新主}\\高任期};
+\node[nd=cBlue] (m2) at (2.85, 3.65) {{\Hei 多数从 1}\\可同步};
+\node[nd=cBlue] (m3) at (2.85, 2.00) {{\Hei 多数从 2}\\可同步};
+
+% Minority group (2 nodes — isolates old leader!)
+\node[nd=cRed]   (k1) at (5.75, 3.45) {{\Hei 被隔原主}\\失多数派};
+\node[nd=cSlate] (k2) at (5.75, 2.05) {{\Hei 少数从}\\滞后副本};
+
+\draw[draw=cBlue!70, line width=0.75pt] (m1) -- (m2) (m1) -- (m3) (m2) -- (m3);
+\draw[draw=cSlate!65, line width=0.75pt] (k1) -- (k2);
+
+% Partition line
+\draw[draw=cRed, dashed, line width=1.15pt] (4.35, 4.15) -- (4.35, 1.25);
+\node[fill=white, draw=cRed, rounded corners=2pt, font=\scriptsize\Hei, text=cRed, inner sep=2.5pt] at (4.35, 2.75) {双向 RPC 阻断};
+
+\begin{scope}[on background layer]
+  \node[draw=cBlue!60, fill=cBlue!4, dashed, rounded corners=4pt, fit=(m1)(m2)(m3), inner sep=8pt,
+    label={[font=\scriptsize\Hei,text=cBlue,yshift=-2pt]below:多数派（3 节点，如 A06 \texttt{raft-3/4/5}）}] (maj) {};
+  \node[draw=cSlate!60, fill=cSlate!4, dashed, rounded corners=4pt, fit=(k1)(k2), inner sep=8pt,
+    label={[font=\scriptsize\Hei,text=cRed,yshift=-2pt]below:少数派（2 节点，如 A06 \texttt{raft-1/2}）}] (min) {};
+\end{scope}
+
+% R01 / E1 callout clearly separated below R02 partition diagram
+\node[step=cRed, anchor=west, text width=6.75cm, align=left] at (-0.25, -0.35)
+  {{\Hei R01 / E1 独立崩溃注入：}无分区或隔离原主后直接发送 \texttt{SIGKILL}（exit 137），确认新主提交与读取后在原 SQLite 卷重启旧主验证前缀收敛（如 A04 杀 \texttt{raft-5} 切 \texttt{raft-3}）。};
+
+% === Divider ===
+\draw[draw=cSlate!35, line width=0.6pt] (7.25, 4.75) -- (7.25, -0.95);
+
+% === Right half: Transaction crash points ===
+\node[font=\footnotesize\Hei, text=cTeal, anchor=west] at (7.65, 4.55) {(b) 独立事务服务同卷崩溃注入点（T01 / T03）};
+
+\node[step=cTeal, minimum width=5.85cm] (p1) at (10.75, 3.70) {1. 写 WAL \texttt{UPDATE} $\rightarrow$ \textcolor{cRed}{\texttt{SIGKILL} (\texttt{after-update-wal})}};
+\node[step=cTeal, minimum width=5.85cm] (p2) at (10.75, 2.82) {2. 写 SQLite 私有版本 $\rightarrow$ \textcolor{cRed}{\texttt{SIGKILL} (\texttt{after-update-data})}};
+\node[step=cTeal, minimum width=5.85cm] (p3) at (10.75, 1.94) {3. 提交前 / 提交落 WAL $\rightarrow$ \textcolor{cRed}{\texttt{before / after-commit-wal}}};
+\node[step=cAmber, minimum width=5.85cm] (p4) at (10.75, 1.06) {4. 模糊检查点写入中 $\rightarrow$ \textcolor{cRed}{\texttt{SIGKILL} (\texttt{during-checkpoint})}};
+\node[step=cRed, minimum width=5.85cm]   (p5) at (10.75, -0.05) {{\Hei 5. T03 首条 CLR 落 WAL 后、物化前二次 \texttt{SIGKILL}}\\\texttt{after-clr-wal}（exit 137）$\rightarrow$ Boot 3 重放并续撤};
+
+\draw[arr=cSlate] (p1) -- (p2);
+\draw[arr=cSlate] (p2) -- (p3);
+\draw[arr=cSlate] (p3) -- (p4);
+\draw[arr=cRed]   (p4) -- (p5);
+
+\end{tikzpicture}
+\end{document}

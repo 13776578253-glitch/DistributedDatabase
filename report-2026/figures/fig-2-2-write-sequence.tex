@@ -1,0 +1,59 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{ctex}
+\usepackage{fontspec}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[BoldFont=SimHei]{SimSun}
+  \setCJKfamilyfont{hei}[BoldFont=SimHei]{SimHei}
+}{
+  \setCJKmainfont[Extension=.otf,BoldFont=FandolSong-Bold]{FandolSong-Regular}
+  \setCJKfamilyfont{hei}[Extension=.otf]{FandolHei-Regular}
+}
+\newcommand{\Hei}{\CJKfamily{hei}\bfseries}
+
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cAmber}{HTML}{B45309}
+\definecolor{cSlate}{HTML}{334155}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  actor/.style={draw=#1, fill=#1!10, rounded corners=3pt, line width=0.8pt, minimum width=2.7cm, minimum height=0.72cm, align=center},
+  note/.style={draw=#1!75, fill=white, rounded corners=2pt, line width=0.65pt, font=\scriptsize, inner sep=4pt, align=left},
+  msg/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.85pt, draw=#1},
+  ret/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.75pt, dashed, draw=#1},
+]
+
+\node[actor=cSlate] (c)  at (0, 0)    {{\Hei 客户端}\\{\scriptsize HTTP KV 接口}};
+\node[actor=cBlue]  (l)  at (3.9, 0)  {{\Hei Leader}\\{\scriptsize 共识核心}};
+\node[actor=cTeal]  (ls) at (7.8, 0)  {{\Hei Leader SQLite}\\{\scriptsize 本地持久化}};
+\node[actor=cBlue]  (f1) at (11.7, 0) {{\Hei Follower (多数派)}\\{\scriptsize 日志复制应答}};
+
+\foreach \x in {c, l, ls, f1} {
+  \draw[draw=cSlate!45, dashed, line width=0.6pt] (\x.south) -- ++(0,-7.55);
+}
+
+\draw[msg=cSlate] (0,-0.95) -- node[above=2pt,font=\scriptsize]{1. \texttt{POST /kv/put}（入微批队列）} (3.9,-0.95);
+
+\draw[msg=cTeal] (3.9,-1.75) -- node[above=2pt,font=\scriptsize]{2. \texttt{append()} 批量写入当前任期日志} (7.8,-1.75);
+\draw[ret=cTeal] (7.8,-2.45) -- node[above=2pt,font=\scriptsize]{同步 SQLite 事务落盘并返回 \texttt{lastIndex}} (3.9,-2.45);
+
+\draw[msg=cBlue] (3.9,-3.25) -- node[above=2pt,font=\scriptsize]{3. \texttt{AppendEntries(term, prevLogIndex/Term, entries, leaderCommit)}} (11.7,-3.25);
+
+\node[note=cBlue, fill=cBlue!6, anchor=west] at (11.95,-3.90) {校验前序匹配\\截断冲突后缀\\日志先落 SQLite};
+
+\draw[ret=cBlue] (11.7,-4.60) -- node[above=2pt,font=\scriptsize]{4. \texttt{AppendEntriesReply(term, success=true)}} (3.9,-4.60);
+
+\node[note=cAmber, fill=cAmber!7, anchor=west, text width=7.1cm] at (4.15,-5.75)
+  {{\Hei 5. 本地记账并推进提交 (\texttt{advanceCommit} $\rightarrow$ \texttt{apply})}\\
+   Leader 按原请求推导 \texttt{matchIndex = prevLogIndex + entries.length}；\\
+   仅当前任期条目获多数派覆盖时推进提交、应用 \texttt{kv} 再兑现写};
+
+\draw[ret=cSlate] (3.9,-7.15) -- node[above=2pt,font=\scriptsize]{6. HTTP 200 \texttt{\{stored: true\}}（客户端确认）} (0,-7.15);
+
+\end{tikzpicture}
+\end{document}

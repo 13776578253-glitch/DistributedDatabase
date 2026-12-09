@@ -1,0 +1,97 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{ctex}
+\usepackage{fontspec}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[BoldFont=SimHei]{SimSun}
+  \setCJKfamilyfont{hei}[BoldFont=SimHei]{SimHei}
+}{
+  \setCJKmainfont[Extension=.otf,BoldFont=FandolSong-Bold]{FandolSong-Regular}
+  \setCJKfamilyfont{hei}[Extension=.otf]{FandolHei-Regular}
+}
+\newcommand{\Hei}{\CJKfamily{hei}\bfseries}
+
+\definecolor{cBlueBorder}{HTML}{1D4ED8}
+\definecolor{cBlueFill}{HTML}{EFF6FF}
+\definecolor{cTealBorder}{HTML}{0F766E}
+\definecolor{cTealFill}{HTML}{F0FDFA}
+\definecolor{cAmberBorder}{HTML}{B45309}
+\definecolor{cAmberFill}{HTML}{FFFBEB}
+\definecolor{cSlateBorder}{HTML}{475569}
+\definecolor{cSlateFill}{HTML}{F8FAFC}
+\definecolor{cMuted}{HTML}{64748B}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=#1, fill=#1!8, rounded corners=3pt, line width=0.8pt, align=center, inner sep=4.5pt},
+  store/.style={draw=#1, fill=white, rounded corners=2pt, line width=0.7pt, align=center, inner sep=3.5pt, font=\scriptsize},
+  grp/.style={draw=#1!65, fill=#1!4, rounded corners=4pt, dashed, line width=0.7pt, inner sep=7pt},
+  arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.75pt, draw=cSlateBorder},
+  darr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.7pt, dashed, draw=cMuted},
+]
+
+\node[box=cSlateBorder, fill=cSlateFill, minimum width=5.8cm, minimum height=0.92cm] (cli) at (0, 5.45)
+  {{\Hei 独立实验与演示入口}\\{\scriptsize 命令行驱动：集群演示 / 故障注入 / 离线核验}};
+
+\node[box=cSlateBorder, fill=cSlateFill, dashed, minimum width=5.6cm, minimum height=0.92cm] (console) at (7.6, 5.45)
+  {{\Hei 可选教学控制台（独立部署）}\\{\scriptsize 只读状态采样 / 归档回放（移除不影响核心）}};
+
+\node[box=cBlueBorder, fill=cBlueFill, minimum width=4.6cm, minimum height=0.92cm] (raftcore) at (-0.6, 3.2)
+  {{\Hei Raft 协议状态机核心}\\{\scriptsize 选举 / 日志复制 / 跨任期提交 / ReadIndex}};
+
+\node[box=cBlueBorder, fill=white, minimum width=4.6cm, minimum height=0.74cm] (raftapi) at (-0.6, 1.98)
+  {{\scriptsize HTTP KV 接口与节点间 RPC 适配层}\\{\scriptsize 默认 5 节点 Compose；隔离实验支持 6 节点}};
+
+\node[store=cBlueBorder, minimum width=4.6cm, minimum height=0.74cm] (raftdb) at (-0.6, 0.88)
+  {{\Hei 各节点独立 SQLite 卷}\\{\texttt{HardState} / \texttt{LogEntry(index)} / \texttt{Snapshot}}};
+
+\node[box=cTealBorder, fill=cTealFill, minimum width=4.4cm, minimum height=0.92cm] (txncore) at (4.6, 3.2)
+  {{\Hei MVCC 事务服务}\\{\scriptsize RC/SI 快照视图 / 具名锁 / ARIES 三阶段恢复}};
+
+\node[store=cTealBorder, minimum width=4.4cm, minimum height=0.74cm] (txnwal) at (4.6, 1.98)
+  {{\Hei 追加式 JSONL WAL (\texttt{lsn}, \texttt{prevLsn})}\\{\texttt{BEGIN/UPDATE/COMMIT/CHECKPOINT/CLR}}};
+
+\node[store=cTealBorder, minimum width=4.4cm, minimum height=0.74cm] (txndb) at (4.6, 0.88)
+  {{\Hei 独立 SQLite 物化表 (\texttt{commitSeq})}\\{\texttt{CommittedVersion} / \texttt{appliedLsn} / \texttt{AS OF}}};
+
+\node[box=cAmberBorder, fill=cAmberFill, minimum width=4.1cm, minimum height=0.92cm] (verify) at (9.6, 3.2)
+  {{\Hei 离线一致性验证器}\\{\scriptsize 线性化回溯 / 依赖图判环 / 不变量}};
+
+\node[store=cAmberBorder, minimum width=4.1cm, minimum height=1.65cm] (evidence) at (9.6, 1.32)
+  {{\Hei 正式实验证据归档}\\
+   {\scriptsize 复现命令与环境元数据}\\
+   {\scriptsize 结构化事件流与原始日志}\\
+   {\scriptsize 断言结果 (\texttt{PASS/FAIL/INCONCLUSIVE})}};
+
+\node[box=cSlateBorder, fill=cSlateFill, minimum width=14.6cm, minimum height=0.70cm] (contracts) at (4.4, -0.48)
+  {{\Hei 共享契约层} \quad
+   {\scriptsize \texttt{ClientHistory} · \texttt{TransactionHistory} · \texttt{EvidenceResult} · ID 域隔离：Raft \texttt{index} $\neq$ 事务 \texttt{lsn} $\neq$ \texttt{commitSeq}}};
+
+\begin{scope}[on background layer]
+  \node[grp=cBlueBorder, fit=(raftcore)(raftapi)(raftdb), label={[font=\scriptsize\Hei,text=cBlueBorder,yshift=1pt]above:方向一：复制与共识（5 节点进程）}] (g1) {};
+  \node[grp=cTealBorder, fit=(txncore)(txnwal)(txndb), label={[font=\scriptsize\Hei,text=cTealBorder,yshift=1pt]above:方向三：事务与恢复（独立单进程）}] (g2) {};
+  \node[grp=cAmberBorder, fit=(verify)(evidence), label={[font=\scriptsize\Hei,text=cAmberBorder,yshift=1pt]above:方向四：离线一致性验证}] (g3) {};
+\end{scope}
+
+\draw[arr] (cli.south) -- ++(0,-0.34) -| (g1.north);
+\draw[arr] (cli.south) -- ++(0,-0.34) -| (g2.north);
+\draw[arr] (cli.south) -- ++(0,-0.34) -| ([xshift=-0.8cm]g3.north);
+\draw[darr] (console.south) -- ++(0,-0.22) -| ([xshift=1.4cm]g1.north);
+\draw[darr] (console.south) -- ++(0,-0.22) -| ([xshift=0.9cm]g3.north);
+
+\draw[arr] (raftcore) -- (raftapi);
+\draw[arr] (raftapi) -- (raftdb);
+\draw[arr] (txncore) -- (txnwal);
+\draw[arr] (txnwal) -- (txndb);
+\draw[arr] (evidence.north) -- node[right=4pt,font=\scriptsize,text=cAmberBorder]{离线回放} (verify.south);
+
+\draw[darr] (g1.south) -- (g1.south |- contracts.north);
+\draw[darr] (g2.south) -- (g2.south |- contracts.north);
+\draw[darr] (g3.south) -- (g3.south |- contracts.north);
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,185 @@
+\chapter{系统实现}
+\section{代码组织与运行方式}
+系统基于 Node.js 24 原生 TypeScript 执行能力与内置 \texttt{node:sqlite} 模块实现，核心数据库引擎与离线验证器保持\textbf{零第三方运行时依赖}，避免了外部 ORM 或重型网络框架对协议时序与持久化边界的遮蔽。工程上按第 2 章的模块划分组织为共享契约、Raft 共识与适配、MVCC 事务与恢复、离线验证四个核心层，并辅以独立的自动化实验入口与测试套件；可选教学可视化工作台独立部署在单独前端子包中，核心集群演示、故障实验与离线核验均可在无前端环境下直接运行，主要命令入口汇总见表~\ref{tab:runtime}。
+
+\ReportTable{运行入口、依赖环境与归档核验}{tab:runtime}{|P{30mm}|Y|Y|}{
+  \hline\rowcolor{ReportTableHead}
+  \ReportCell{用途} & \ReportCell{根目录命令与环境} & \ReportCell{核验对象与产物} \\ \hline
+  环境与依赖锁定 & Node.js 24.21.0、pnpm 11.25.0、Docker Compose；\texttt{pnpm install --frozen-lockfile} & 根核心零运行时依赖，开发依赖与可选教学前端依赖由锁文件固定 \\ \hline
+  五节点核心演示 & \texttt{pnpm demo} & 拉起五节点 Compose 集群并执行 \texttt{SMOKE} 归档 \\ \hline
+  真实故障实验 & \texttt{pnpm experiment <ID>}、\texttt{pnpm txn:experiment <ID>} & 自动分配唯一 Run ID，写入正式实验归档目录 \\ \hline
+  离线一致性验证 & \texttt{pnpm verify [V01|V02|V03] [源Run]} & 针对归档历史输出见证、反例、环路或不变量违约报告 \\ \hline
+  质量与边界门禁 & \texttt{pnpm test}、\texttt{pnpm typecheck}、仓库合规校验脚本 & 核验 68 项核心测试、严格类型检查、核心/前端零反向耦合与归档规范 \\ \hline
+  可选教学控制台 & \texttt{pnpm console} & 启动只读观测与归档回放界面（不参与协议状态修改） \\ \hline
+}
+
+\section{关键机制实现}
+\subsection{复制与共识}
+Raft 共识层采用纯事件驱动的协议核心，将定时器、客户端命令与节点间 RPC 抽象为确定性状态转移，既便于单元测试中精准调度复杂时序，也能在容器进程中直接接入真实 HTTP 与 SQLite 存储。核心实现涵盖五个环节：
+
+\begin{enumerate}
+  \item \textbf{随机化选举超时与持久化投票}：各容器启动时基于统一随机种子 \texttt{RAFT\_SEED}（默认 \texttt{20261026}）派生伪随机超时窗口，降低同轮选举活锁概率。发起选举时节点递增任期并自投；响应投票前严格校验候选者末条日志的任期与索引不落后于本地，并先完成本地 SQLite 持久化再返回投票应答。
+  \item \textbf{微批聚合与日志复制回退}：高并发写进入 Leader 后先汇入微批队列，由单次 SQLite 事务批量写入日志，显著降低写放大。Leader 为各从节点维护发送起点 \texttt{nextIndex} 与已确认进度 \texttt{matchIndex}；当复制因前序不匹配失败时，回退 \texttt{nextIndex} 直至定位共同前缀，从节点截断冲突后缀并落盘覆盖。
+  \item \textbf{跨任期提交安全}：新主当选后立即追加一条当前任期 \texttt{noop} 日志。提交推进逻辑仅在当前任期条目获得多数派 \texttt{matchIndex} 覆盖时更新 \texttt{commitIndex}，借日志前缀匹配性质间接提交历史遗留条目，杜绝 Raft 论文图 8 中的旧任期误提交风险\reportcite{ongaro2014raft}。
+  \item \textbf{ReadIndex 线性一致读与多级读分流}：读屏障入口为每次请求分配单调 \texttt{readId} 并附带在心跳中广播；收到从节点成功应答后由 Leader 按原请求 \texttt{readId} 在本地记账更新确认进度，仅在本任期 \texttt{noop} 已应用、多数派确认且本地应用水位追平 \texttt{readIndex} 时放行。从节点读接口按查询参数 \texttt{consistency} 显式区分 \texttt{safe-follower}（获取主节点读水位并等待本地追平）与 \texttt{stale}（显式本地旧读），隔离侧安全读直接返回 HTTP 503（\texttt{NO\_QUORUM}）。
+  \item \textbf{日志压缩快照与联合共识成员变更}：达到压缩边界时，节点将已应用键值状态与当前成员配置打包为快照落盘并截断已覆盖日志；落后超过快照边界的从节点则通过 \allowbreak\texttt{InstallSnapshot} 整包追平（对应 A14）。成员变更采用单步联合共识：先提交包含新旧两套投票集合的联合配置 $C_{\mathrm{old,new}}$，待新旧两侧均获多数派确认后再自动追加并提交纯新配置 $C_{\mathrm{new}}$；若现任 Leader 不在新配置内，则在 $C_{\mathrm{new}}$ 提交后主动退位（对应 A15）。
+\end{enumerate}
+
+\subsection{事务与恢复}
+独立事务引擎在内存多版本状态机之上叠加了追加式预写日志（WAL）与 SQLite 物化存储，完整实现隔离级别控制、具名锁以及可抗二次崩溃的 ARIES 恢复\reportcite{berenson1995isolation,mohan1992aries}。
+
+在多版本与可见性层面，每个键维护按提交序号 \texttt{commitSeq} 单调排列的已提交版本链，以及挂接在活动事务上的私有未提交版本。载荷数据结构以显式布尔字段 \texttt{tombstone} 区分“逻辑删除”与“合法写入 \texttt{null} 值”，避免了将空值误判为键不存在的边界缺陷。在隔离级别语义上，读已提交（RC）每次读取均取当前最新全局 \texttt{commitSeq} 水位，因此能感知并发已提交更新；快照隔离（SI）则在事务开启时固定 \texttt{snapshotSeq}，整个生命周期内只读取本事务私有写或满足 $\texttt{commitSeq} \le \texttt{snapshotSeq}$ 的最新已提交版本。针对 SI 无法阻止的跨键写偏斜异常，引擎提供应用层具名锁（如值班场景的 \texttt{"on-call"}），锁冲突时返回 HTTP \texttt{409 LOCK\_CONFLICT}，由调用方退避并以新快照重试。
+
+在持久化和恢复层面，所有状态变更严格遵守“先写追加式 JSONL WAL、再更新 SQLite 物化表”的原则。每条日志携带全局递增的 \texttt{lsn} 与同事务前驱指针 \texttt{prevLsn}，支持 \texttt{BEGIN}、\texttt{UPDATE}、\texttt{COMMIT}、\texttt{ABORT}、\texttt{CHECKPOINT}、\texttt{CLR} 与 \texttt{END} 七类帧。进程崩溃后在原数据卷重启时，恢复引擎按 ARIES 三阶段顺序执行：
+\begin{itemize}
+  \item \textbf{分析（Analysis）}：从最近完整模糊检查点记录的活跃事务表与 \texttt{analysisStartLsn} 起向后扫描 WAL，还原崩溃瞬间各事务的末条 \texttt{lsn}，划分已落盘提交的 \texttt{winners} 与未提交的 \texttt{losers}。
+  \item \textbf{重做（Redo）}：从 \texttt{redoStartLsn} 起重放所有尚未反映到 SQLite 物化游标 \texttt{appliedLsn} 的记录（包括历史已落盘的 \texttt{COMMIT} 与 \texttt{CLR}），恢复至崩溃瞬间的物理状态（Repeating History）。
+  \item \textbf{撤销（Undo）与 CLR 续撤}：对每个 loser 事务沿 \texttt{prevLsn} 逆向回溯；撤销每条 \texttt{UPDATE} 前先追加写入一条记录 \texttt{undoneLsn} 与 \texttt{undoNextLsn} 的补偿日志（\texttt{CLR}），再清除物化私有版本。若撤销中途再次遭遇 \texttt{SIGKILL}，下一次重启在 Redo 重放已落盘 \texttt{CLR} 后，Undo 遇到 \texttt{CLR} 直接跳至 \texttt{undoNextLsn} 继续回滚，避免重复撤销或产生冗余 CLR。此外，服务提供 \texttt{AS OF <lsn>} 历史查询接口，按已提交日志链回溯任意历史时刻的键值快照。
+\end{itemize}
+
+图~\ref{fig:txn-recovery} 结合真实实验 B04（T03）的日志序列，完整展示了 MVCC 版本链可见性与二次崩溃续撤轨迹。
+
+\ReportFigure{MVCC 版本链、WAL 与同卷恢复轨迹}{fig:txn-recovery}{0.98}{figures/fig-3-1-txn-recovery.pdf}
+
+\subsection{验证与选型}
+离线验证子系统面向实验归档提供三类相互正交的自动化检查器，不依赖待测集群在线运行：
+\begin{enumerate}
+  \item \textbf{线性化回溯检查}：依据 Herlihy 与 Wing 定义的实时偏序模型\reportcite{herlihy1990linearizability}，读取客户端调用与返回的纳秒级单调时间戳 \texttt{[invocationNs, responseNs]}，按单键构造前驱位掩码并执行带记忆化剪枝的深度优先回溯搜索。对于网络超时导致的 \texttt{unknown} 写操作，搜索允许其作为“已生效但未观测到应答”或“未生效被省略”两条分支探索；合法历史输出完整顺序见证（Witness），非法历史输出最长失败前缀与实测值不匹配反例（Counterexample），而状态数或时间预算耗尽时则保守返回 \texttt{INCONCLUSIVE}。
+  \item \textbf{事务依赖图判环}：依据 Adya 广义隔离级别模型\reportcite{adya2000isolation}，根据已提交事务的版本创建与观测关系构建写写（WW）、读写（WR）及反依赖（RW）三类有向边，再通过迭代式深度优先遍历在命中回边时沿活跃栈回溯输出一条冲突环，并保留每条边对应的具体版本标识（如 \texttt{txn-2:2 -> txn-4:1}）。
+  \item \textbf{业务不变量重放}：以“值班医生至少一人在岗”为具体业务约束，按 \texttt{commitSeq} 顺序重放所有已提交版本，逐笔检查实时在岗集合，一旦人数降至阈值以下即立即捕获首次违约事务 ID、提交序号及关联读快照。
+\end{enumerate}
+
+在架构选型方面，项目将本系统与典型工业分布式数据库（Spanner、Dynamo 等\reportcite{corbett2012spanner,decandia2007dynamo}）按一致性模型、事务隔离、容错假设等六个维度进行了对照（详见第 1 章表~\ref{tab:selection}），为前述 CP 复制与独立单卷事务边界划定了清晰的理论坐标。
+
+\section{关键代码说明}
+为将第 2 章核心流程与第 4 章实验证据直接锚定到源码实现，表~\ref{tab:code-anchors} 汇总了三个方向中最关键的五处函数位置；下文进一步精选其中四段最具代表性的核心逻辑（每段均不超过 25 行，全稿代码占比严格控制在 20\% 以内）说明其前置条件、状态不变量与验证入口。
+
+\ReportTable{关键代码实现与实验验证对应关系}{tab:code-anchors}{|P{20mm}|p{46mm}|Y|}{
+  \hline\rowcolor{ReportTableHead}
+  \ReportCell{主题} & \ReportCell{文件与核心函数} & \ReportCell{核心不变量与核验归档} \\ \hline
+  跨任期提交 &
+  \texttt{node.ts}：\texttt{advanceCommit} &
+  仅本任期条目达多数派才推进 \texttt{commitIndex}，并驱动联合配置收口；A08（R04）、A15（E4B） \\ \hline
+  ReadIndex &
+  \texttt{node.ts}：\texttt{completeReads} &
+  本任期 \texttt{noop} 已应用、多数派确认 \texttt{readId} 且应用追平水位；A13（E2） \\ \hline
+  CLR 续撤 &
+  \texttt{recovery.ts}：\texttt{recover} &
+  逆向撤销先写 CLR 再清物化，遇已落盘 CLR 跳至 \texttt{undoNextLsn}；B04（T03） \\ \hline
+  线性化回溯 &
+  \texttt{linearizability.ts}：\texttt{search} &
+  位掩码枚举实时合法偏序，记忆化剪枝并记录最长失败前缀反例；C01、C02（V01） \\ \hline
+  依赖图判环 &
+  \texttt{dependency-graph.ts}：\texttt{findCycle} &
+  基于 DFS 活跃栈与父边映射回溯 WW/WR/RW 冲突环；C03、C04（V02） \\ \hline
+}
+
+\paragraph{代码段 1：Raft 跨任期提交与联合配置收口（\texttt{node.ts}）}
+该函数在 Leader 更新从节点复制进度后调用（对应图~\ref{fig:write-sequence} 第 5 步）。外层循环先从日志尾部向下查找属于当前任期且被多数派覆盖的最高索引以推进提交并应用至状态机；若处于联合配置且该配置条目已提交，则自动追加纯新配置 $C_{\mathrm{new}}$；若提交后本节点已不在新投票者集合中，则立即主动退位。
+\begin{reportcode}
+private advanceCommit(now: number): boolean {
+  let advanced = false;
+  for (;;) {
+    const { index: configurationIndex, configuration } = this.membership;
+    for (let index = this.log.lastIndex; index > this.commitIndex; index--) {
+      if (this.log.termAt(index) !== this.hard.term || !hasQuorum(configuration, id =>
+        id === this.options.id || (this.progress.get(id)?.matchIndex ?? 0) >= index)) continue;
+      this.commitIndex = index;
+      this.apply();
+      advanced = true;
+      break;
+    }
+    if (configurationIndex > this.commitIndex) return advanced;
+    if (configuration.next) {
+      this.append([{ type: 'configure', configuration: { voters: configuration.next } }]);
+      advanced = true;
+      continue;
+    }
+    if (!this.localVoter()) this.follow(this.hard.term, null, now);
+    return advanced;
+  }
+}
+\end{reportcode}
+
+\paragraph{代码段 2：ReadIndex 线性一致读屏障放行（\texttt{node.ts}）}
+该函数在 Leader 收到心跳响应或状态机推进应用后触发（对应图~\ref{fig:consistent-read} 第 5 步）。入口先校验本任期空操作已应用，确保提交前缀完整前绝不放行强一致读；随后逐项核对等待读请求的本地应用水位与多数派心跳确认，满足条件后返回有效读水位并移出等待队列，防止重复兑现。
+\begin{reportcode}
+private completeReads() {
+  if (this.lastApplied < this.leaderStartIndex) return;
+  for (const [id, pending] of this.reads) {
+    if (this.lastApplied < pending.readIndex
+      || !hasQuorum(this.membership.configuration, voter =>
+        voter === this.options.id
+        || (this.progress.get(voter)?.readAck ?? 0) >= id)) continue;
+    pending.resolve({
+      ok: true,
+      term: this.hard.term,
+      readIndex: Math.max(pending.readIndex, this.leaderStartIndex),
+    });
+    this.reads.delete(id);
+  }
+}
+\end{reportcode}
+
+\paragraph{代码段 3：ARIES 撤销阶段与 CLR 中断续撤（\texttt{recovery.ts}）}
+在 Analysis 与 Redo 完成后，本段代码针对每个 loser 事务沿 \texttt{prevLsn} 逆向回滚（对应图~\ref{fig:txn-recovery}(b)）。核心安全约束有二：其一，遇到已落盘的 \texttt{CLR} 时直接跳转至 \texttt{record.undoNextLsn}，跳过此前已撤销的更新区间；其二，处理 \texttt{UPDATE} 时先向 WAL 追加 \texttt{CLR}（并暴露 \texttt{after-clr-wal} 故障注入点供 T03 验证），再执行 \texttt{data.apply(clr)} 清除物化版本，确保二次崩溃后终态严格幂等。
+\begin{reportcode}
+let lsn: number | null = tail.lastLsn;
+while (lsn !== null) {
+  const record: WalRecord = records[lsn - 1];
+  if (record.type === 'CLR') {
+    lsn = record.undoNextLsn;
+    continue;
+  }
+  if (record.type === 'UPDATE') {
+    const clr = wal.append({
+      type: 'CLR', txnId, versionId: record.versionId,
+      undoneLsn: record.lsn, undoNextLsn: record.prevLsn,
+    });
+    fault?.('after-clr-wal', clr);
+    data.apply(clr);
+    undoneLsns.push(record.lsn);
+  }
+  lsn = record.prevLsn;
+}
+data.apply(wal.append({ type: 'END', txnId, outcome: 'aborted' }));
+\end{reportcode}
+
+\paragraph{代码段 4：单键线性化回溯搜索与失败前缀捕获（\texttt{linearizability.ts}）}
+本函数以位掩码 \texttt{mask} 表示已线性化的操作集合，以 \texttt{required} 表示全部必须纳入的已完成操作（未确认写不在 \texttt{required} 内，可合法省略）。搜索先核对时间/状态预算与失败状态指纹缓存，再仅尝试前驱已全部满足的并发操作；若单步状态机输出与观测结果冲突，则记录 \texttt{mismatches} 并在死胡同时保留最长失败前缀作为可解释反例，直接支撑 V01（C01、C02）的自动化证伪。
+\begin{reportcode}
+function search(mask: bigint, value: Register): 'found' | 'failed' | 'limit' {
+  if ((mask & required) === required) return 'found';
+  if (performance.now() >= deadline || states >= maxStates) return 'limit';
+  const fp = JSON.stringify([mask.toString(),
+    value === undefined ? [] : [value]]);
+  if (failed.has(fp)) return 'failed';
+  states++;
+  const mismatches: Mismatch[] = []; let advanced = false;
+  for (const [i, call] of calls.entries()) {
+    if ((mask & bits[i]) !== 0n
+      || (mask & predecessors[i]) !== predecessors[i]) continue;
+    const [next, expected] = effect(call.operation, value);
+    if (call.result && !agrees(expected, call.result)) {
+      mismatches.push({ operationId: call.id, expected, observed: call.result });
+      continue;
+    }
+    advanced = true; prefix.push(call.id);
+    const answer = search(mask | bits[i], next);
+    if (answer !== 'failed') return answer;
+    prefix.pop();
+  }
+  if (!advanced && prefix.length >= deadEnd.prefix.length)
+    deadEnd = { prefix: [...prefix], mismatches };
+  failed.add(fp); return 'failed';
+}
+\end{reportcode}
+
+\section{与设计的偏差}
+在实际开发、故障排障与交付重构过程中，系统针对初版设计作出了三项有明确工程动因的调整：
+
+\begin{enumerate}
+  \item \textbf{可视化观测层由内嵌模块重构为独立子包}：项目早期曾在核心工程内混合维护观测服务与前端构建脚本，但随后发现前端依赖、实时轮询与演示任务会模糊“核心协议零依赖”与“实验可独立复现”的验收边界。在交付重构阶段，团队将全部观测服务与可视化界面彻底物理抽离为独立可选前端子包，移除核心对前端的任何反向引用，并通过自动化持续集成门禁验证“物理移除前端子包后核心仍能独立通过全部类型检查与 68 项单元测试”。
+  \item \textbf{写路径引入微批日志聚合与未知结果显式保留}：最初的复制路径按单条写请求逐一触发 SQLite 提交，并发压测下写放大显著；同时网络超时场景下若简单按失败处理会导致离线线性化误判。后续实现在 Leader 写入口增加了微批聚合队列（实测 A12 中将 128 次 16 并发写合并为 10 次本地 SQLite 事务），并将多数派未确认写显式映射为 HTTP 504（\texttt{UNKNOWN\_OUTCOME}），交由离线检查器按生效/省略双分支探索。
+  \item \textbf{恢复阶段引入 CLR 链续撤并修正 \texttt{null} 值与墓碑边界}：最初的事务撤销仅按内存回滚思路设计，一旦在撤销中途再次遭遇进程强杀，重启后容易重复回滚或遗留半撤销状态；同时早期键值编码未显式区分合法 \texttt{null} 值与键删除。实现中最终补齐了携带 \texttt{undoneLsn} 和 \texttt{undoNextLsn} 的完整 ARIES CLR 续撤机制（经 T03 B04 二次强杀同终态对照验证），并在键值与多版本载荷中显式区分逻辑删除墓碑与合法空值（经 SMOKE A02 与 T02 B03 验证）。
+\end{enumerate}

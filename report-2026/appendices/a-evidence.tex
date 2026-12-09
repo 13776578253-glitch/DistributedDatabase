@@ -1,0 +1,75 @@
+\chapter{证据索引}\label{app:evidence}
+表~\ref{tab:evidence} 收录三份课程上传包中的全部 25 组精选归档，按 A、B、C 包分列。
+目录栏的前两行连续组成仓库根目录相对路径，第三行是 \nolinkurl{result.json} 的 UTC 开始时间。
+每行的完整执行命令见对应的 \nolinkurl{command.txt}，环境与提交信息见 \nolinkurl{metadata.json}。
+其余共同文件为 \nolinkurl{events.jsonl}、\nolinkurl{raw.log} 和 \nolinkurl{result.json}。
+R03 A07 保留原采集判决。
+
+常用复现入口为 \texttt{pnpm demo}、\texttt{pnpm experiment} 或 \texttt{pnpm txn:experiment} 加实验编号。
+A08 应按该目录随附的 \nolinkurl{probe.mjs} 与 \nolinkurl{command.txt} 执行，A09 记录测试、类型检查和 Compose 配置三条命令。
+C01–C06 的 \texttt{pnpm verify} 命令带 A07（R03）、B03（T02）两个源 Run ID，参数顺序按归档保留。
+
+\begingroup
+\ReportTableStyle
+\setlength{\LTleft}{0pt plus 1fill}
+\setlength{\LTright}{0pt plus 1fill}
+\begin{longtable}{|P{11mm}|>{\raggedright\arraybackslash}p{73mm}|P{25mm}|>{\raggedright\arraybackslash}p{38mm}|}
+\caption{正式 Run 索引与原始记录入口}\label{tab:evidence}\\
+\hline\rowcolor{ReportTableHead}
+\ReportCell{索引号} & \ReportCell{归档目录与开始时间（UTC）} & \ReportCell{原判决} & \ReportCell{正文位置与原命令} \\ \hline
+\endfirsthead
+\hline\rowcolor{ReportTableHead}
+\ReportCell{索引号} & \ReportCell{归档目录与开始时间（UTC）} & \ReportCell{原判决} & \ReportCell{正文位置与原命令} \\ \hline
+\endhead
+  A01 & \nolinkurl{evidence/SMOKE/}\newline\nolinkurl{2026-11-07T12-02-33.941Z--13aad51c}\newline\nolinkurl{2026-11-07T12:02:33.941Z} &
+  \texttt{PASS} & 4.1、4.2节\newline \nolinkurl{command.txt} \\ \hline
+  A02 & \nolinkurl{evidence/SMOKE/}\newline\nolinkurl{2026-12-06T08-47-08.985Z--c7b49a08}\newline\nolinkurl{2026-12-06T08:47:08.985Z} &
+  \texttt{PASS} & 4.1、4.2节\newline \nolinkurl{command.txt} \\ \hline
+  A03 & \nolinkurl{evidence/R01/}\newline\nolinkurl{2026-11-06T10-57-02.353Z--76c65d01}\newline\nolinkurl{2026-11-06T10:57:02.353Z} &
+  \texttt{PASS} & 4.3、4.4节\newline \nolinkurl{command.txt} \\ \hline
+  A04 & \nolinkurl{evidence/R01/}\newline\nolinkurl{2026-12-06T08-47-53.712Z--2f1b36b1}\newline\nolinkurl{2026-12-06T08:47:53.712Z} &
+  \texttt{PASS} & 4.3、4.4节\newline \nolinkurl{command.txt} \\ \hline
+  A05 & \nolinkurl{evidence/R02/}\newline\nolinkurl{2026-11-06T10-57-06.906Z--77080c4c}\newline\nolinkurl{2026-11-06T10:57:06.906Z} &
+  \texttt{PASS} & 4.3节\newline \nolinkurl{command.txt} \\ \hline
+  A06 & \nolinkurl{evidence/R02/}\newline\nolinkurl{2026-12-08T09-31-13.302Z--adef9f93}\newline\nolinkurl{2026-12-08T09:31:13.302Z} &
+  \texttt{PASS} & 4.3节\newline \nolinkurl{command.txt} \\ \hline
+  A07 & \nolinkurl{evidence/R03/}\newline\nolinkurl{2026-11-07T12-03-08.334Z--8c1d3503}\newline\nolinkurl{2026-11-07T12:03:08.334Z} &
+  \texttt{INCONCLUSIVE} & 4.3、4.5、4.6节\newline \nolinkurl{command.txt} \\ \hline
+  A08 & \nolinkurl{evidence/R04/}\newline\nolinkurl{2026-11-06T11-15-26.546Z--b81c0076}\newline\nolinkurl{2026-11-06T11:15:26.546Z} &
+  \texttt{PASS} & 4.3节\newline \nolinkurl{command.txt} \\ \hline
+  A09 & \nolinkurl{evidence/E0/}\newline\nolinkurl{2026-11-07T09-59-55.591Z--9ed8ab8e}\newline\nolinkurl{2026-11-07T09:59:55.591Z} &
+  \texttt{PASS} & 4.1节\newline \nolinkurl{command.txt} \\ \hline
+  A10 & \nolinkurl{evidence/E1/}\newline\nolinkurl{2026-11-07T10-07-32.331Z--e0847ed4}\newline\nolinkurl{2026-11-07T10:07:32.331Z} &
+  \texttt{PASS} & 4.3、4.4节\newline \nolinkurl{command.txt} \\ \hline
+  A11 & \nolinkurl{evidence/E1/}\newline\nolinkurl{2026-11-07T10-17-40.126Z--a1068c91}\newline\nolinkurl{2026-11-07T10:17:40.126Z} &
+  \texttt{PASS} & 4.3、4.4节\newline \nolinkurl{command.txt} \\ \hline
+  A12 & \nolinkurl{evidence/E1/}\newline\nolinkurl{2026-12-06T08-48-31.453Z--8eebe5ea}\newline\nolinkurl{2026-12-06T08:48:31.453Z} &
+  \texttt{PASS} & 4.3、4.4节\newline \nolinkurl{command.txt} \\ \hline
+  A13 & \nolinkurl{evidence/E2/}\newline\nolinkurl{2026-11-07T10-17-47.341Z--6409a5ac}\newline\nolinkurl{2026-11-07T10:17:47.341Z} &
+  \texttt{PASS} & 4.2、4.5、4.6节\newline \nolinkurl{command.txt} \\ \hline
+  A14 & \nolinkurl{evidence/E3B/}\newline\nolinkurl{2026-11-07T10-50-57.016Z--9be3bb1d}\newline\nolinkurl{2026-11-07T10:50:57.016Z} &
+  \texttt{PASS} & 4.2节\newline \nolinkurl{command.txt} \\ \hline
+  A15 & \nolinkurl{evidence/E4B/}\newline\nolinkurl{2026-11-07T12-01-22.592Z--17b84b20}\newline\nolinkurl{2026-11-07T12:01:22.592Z} &
+  \texttt{PASS} & 4.2、4.5节\newline \nolinkurl{command.txt} \\ \hline
+  B01 & \nolinkurl{evidence/T01/}\newline\nolinkurl{2026-11-08T14-15-50.333Z--f198395b}\newline\nolinkurl{2026-11-08T14:15:50.333Z} &
+  \texttt{PASS} & 4.2–4.4节\newline \nolinkurl{command.txt} \\ \hline
+  B02 & \nolinkurl{evidence/T01/}\newline\nolinkurl{2026-12-06T08-49-58.197Z--f4364f07}\newline\nolinkurl{2026-12-06T08:49:58.197Z} &
+  \texttt{PASS} & 4.2–4.4节\newline \nolinkurl{command.txt} \\ \hline
+  B03 & \nolinkurl{evidence/T02/}\newline\nolinkurl{2026-11-07T13-41-40.891Z--561ddfc6}\newline\nolinkurl{2026-11-07T13:41:40.891Z} &
+  \texttt{PASS} & 4.2、4.6节\newline \nolinkurl{command.txt} \\ \hline
+  B04 & \nolinkurl{evidence/T03/}\newline\nolinkurl{2026-11-08T14-17-06.819Z--58518223}\newline\nolinkurl{2026-11-08T14:17:06.819Z} &
+  \texttt{PASS} & 4.2–4.4节\newline \nolinkurl{command.txt} \\ \hline
+  C01 & \nolinkurl{evidence/V01/}\newline\nolinkurl{2026-11-07T14-45-07.744Z--aa3b0215}\newline\nolinkurl{2026-11-07T14:45:07.744Z} &
+  \texttt{PASS} & 4.2、4.4–4.6节\newline \nolinkurl{command.txt} \\ \hline
+  C02 & \nolinkurl{evidence/V01/}\newline\nolinkurl{2026-12-06T08-50-37.066Z--96d19cb7}\newline\nolinkurl{2026-12-06T08:50:37.066Z} &
+  \texttt{PASS} & 4.2、4.4–4.6节\newline \nolinkurl{command.txt} \\ \hline
+  C03 & \nolinkurl{evidence/V02/}\newline\nolinkurl{2026-11-07T14-45-07.833Z--4a533f0f}\newline\nolinkurl{2026-11-07T14:45:07.833Z} &
+  \texttt{PASS} & 4.2、4.4–4.6节\newline \nolinkurl{command.txt} \\ \hline
+  C04 & \nolinkurl{evidence/V02/}\newline\nolinkurl{2026-12-06T08-50-37.153Z--ba42af8a}\newline\nolinkurl{2026-12-06T08:50:37.153Z} &
+  \texttt{PASS} & 4.2、4.4–4.6节\newline \nolinkurl{command.txt} \\ \hline
+  C05 & \nolinkurl{evidence/V03/}\newline\nolinkurl{2026-11-07T14-45-07.911Z--30b03c6e}\newline\nolinkurl{2026-11-07T14:45:07.911Z} &
+  \texttt{PASS} & 4.2、4.4、4.6节\newline \nolinkurl{command.txt} \\ \hline
+  C06 & \nolinkurl{evidence/V03/}\newline\nolinkurl{2026-12-06T08-50-37.239Z--6deeab47}\newline\nolinkurl{2026-12-06T08:50:37.239Z} &
+  \texttt{PASS} & 4.2、4.4、4.6节\newline \nolinkurl{command.txt} \\ \hline
+\end{longtable}
+\endgroup

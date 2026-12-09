@@ -1,0 +1,27 @@
+\chapter{提交前自检清单}
+\begingroup
+\ReportTableStyle
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt plus 1fill}
+\begin{longtable}{|P{9mm}|P{20mm}|p{\dimexpr\linewidth-51mm-8\tabcolsep-5\arrayrulewidth\relax}|P{22mm}|}
+\hline\rowcolor{ReportTableHead}
+\ReportCell{勾选} & \ReportCell{类别} & \ReportCell{检查项} & \ReportCell{自查结果} \\ \hline
+\endhead
+\ReportBox & 可运行 & 在干净环境按 README 执行一条命令即可启动 & 待合包后终验 \\ \hline
+\ReportCheckedBox & 可运行 & 依赖版本已固定，安装步骤和依赖均有记录 & 锁文件与表 3-1 齐全 \\ \hline
+\ReportCheckedBox & 可证伪 & 至少两项破坏实验，注入方式为可执行动作 & 已覆盖 5 类强杀/分区 \\ \hline
+\ReportCheckedBox & 可证伪 & 实验前写明判据，事后可据数据判定 & 表 4-3 逐项对应 \\ \hline
+\ReportCheckedBox & 可追溯 & 实验归档包含命令、原始输出和时间戳 & 25 组 Run 齐全 \\ \hline
+\ReportCheckedBox & 可追溯 & 量化结果可由附录~\ref{app:evidence} 的 25 组精选 Run 定位 & 全部 1:1 可溯源 \\ \hline
+\ReportCheckedBox & 设计 & 第 2 章有总体架构图、时序图和已知失效边界 & 含 4 幅矢量图与 L1–L4 \\ \hline
+\ReportCheckedBox & 设计 & 2.1.2 交代分区时的 C/A 选择及代码位置 & 已写明并锚定 3.3 节 \\ \hline
+\ReportCheckedBox & 实现 & 关键代码与第 2 章流程图、第 3 章函数对应 & 4 段 $\le 25$ 行源码 \\ \hline
+\ReportCheckedBox & 实验 & 功能测试覆盖表~\ref{tab:functional-requirements}，保留 \texttt{FAIL} 或 \texttt{INCONCLUSIVE} 记录 & 覆盖 F1–F6；保留 A07 \\ \hline
+\ReportCheckedBox & 实验 & 随机种子已固定，实验可重复 & 种子固定 20261026 \\ \hline
+\ReportCheckedBox & 规范 & 目录、页码及图表交叉引用随编译更新 & 交叉引用全部解析 \\ \hline
+\ReportCheckedBox & 规范 & 至少八篇参考文献，格式统一且正文有引用 & 9 篇（含 8 篇外文） \\ \hline
+\ReportBox & 规范 & 已清除写作提示、占位和模板使用说明 & 正文已清，待填封面/成员信息 \\ \hline
+\ReportBox & 诚信 & 附录 C 与提交的 \texttt{AI\_USAGE.md} 一致 & 项目表已齐，待成员补签 \\ \hline
+\ReportBox & 诚信 & 分工与 Git 记录一致，每位成员能解释负责代码 & 待三人批次合并后终核 \\ \hline
+\end{longtable}
+\endgroup

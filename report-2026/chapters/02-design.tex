@@ -1,0 +1,102 @@
+\chapter{系统设计}
+\section{需求分析}
+\subsection{功能需求}
+围绕复制与共识、事务与恢复、一致性验证三个核心方向，系统将功能需求划分为六个可独立检验的条目，如表~\ref{tab:functional-requirements} 所示。其中 F1–F3 对应五节点分布式键值存储的复制、多级读、日志压缩与成员变更能力；F4–F5 对应独立事务服务的多版本隔离与崩溃恢复能力；F6 对应基于归档历史的离线正确性判定能力。每项功能均在设计阶段绑定了可证伪的验收判据与后续实验编号，避免实现与验证脱节。
+
+\ReportTable{功能需求清单}{tab:functional-requirements}{|P{8mm}|Y|Y|Y|P{26mm}|}{
+  \hline\rowcolor{ReportTableHead}
+  \ReportCell{编号} & \ReportCell{功能与输入} & \ReportCell{输出或状态变化} &
+  \ReportCell{验收判据} & \ReportCell{对应实验} \\ \hline
+  F1 & 键值写入、读取和删除（支持显式 \texttt{null} 值） & 已确认日志按绝对索引顺序应用至状态机 & 五节点健康就绪、读写删语义准确；故障切换后已确认值不丢失 & SMOKE、R01、R02 \\ \hline
+  F2 & 领导者默认读、安全从节点读（\texttt{safe-follower}）与显式旧读（\texttt{stale}） & 按选定模式返回键值或协议错误 & 多数侧安全读返回最新已提交值；少数侧旧读返回前值，安全读拒答 & E2 \\ \hline
+  F3 & 日志快照压缩与联合共识成员变更 & 截断已应用日志并安装快照；经联合配置平滑切入新成员集 & 落后节点经快照追平且数据一致；配置切换满足新旧双多数约束 & E3B、E4B \\ \hline
+  F4 & 事务开启、私有读写、提交、回滚与具名锁 & 维护 RC/SI 版本可见性与跨键互斥控制 & ABORT 彻底清除私有写；无锁 SI 复现写偏斜，具名锁保持在岗约束 & T02 \\ \hline
+  F5 & 事务服务进程强杀（\texttt{SIGKILL}）后同卷重启 & 依据 WAL 依次执行分析、重做与撤销，必要时沿 CLR 续撤 & 已提交版本与 \texttt{AS OF} 历史完整保留，未提交写全撤销且二次崩溃幂等 & T01、T03 \\ \hline
+  F6 & 输入归档客户端调用历史与事务版本历史 & 输出线性化见证/反例、依赖图环路或业务不变量首次违约 & 正反例准确区分；证据不充分或搜索越界时保守返回 \texttt{INCONCLUSIVE} & V01、V02、V03 \\ \hline
+}
+
+\subsection{非功能需求与 CAP 取舍}
+在部署与故障模型方面，Raft 键值集群默认由五个独立容器进程组成，每个节点挂载专属持久化卷以保存各自状态，协议层可容忍至多两个节点发生崩溃或网络失联（多数派阈值为 $\lfloor 5/2 \rfloor + 1 = 3$）。系统覆盖的故障类型包括：进程级非优雅终止（向容器发送 \texttt{SIGKILL}，退出码 137）后在原数据卷重启，以及基于应用层节点间 RPC 双向阻断构造的 3–2 网络分区。
+
+依据 CAP 定理，在网络分区不可避免的条件下，系统必须在强一致性（C）与全量可用性（A）之间作出取舍\reportcite{gilbert2002cap}。本系统对写入与线性一致读坚定采用 CP 语义：当集群分裂为 3 节点多数派与 2 节点少数派时，仅多数派可推进日志提交并完成读屏障确认；少数派与失联旧主拒绝确认新写并拒绝强一致读（返回超时或 \texttt{NO\_QUORUM}），以杜绝脑裂双写与陈旧读污染。具体实现上，提交推进与读屏障判定均强制校验多数派确认（对应第 3.3 节代码段 1–2），从节点读接口则通过显式参数隔离强一致安全读（\texttt{safe-follower}）与仅用于教学对照的本地旧读（\texttt{stale}），避免默认路径静默降级。
+
+事务服务定位为独立部署的单节点多版本存储引擎，其持久性边界建立在独立持久化卷的追加式 WAL 与物化 SQLite 文件之上，重点保证任意关键写盘点遭遇 \texttt{SIGKILL} 后仍可按 ARIES 协议确定性恢复；跨节点分布式事务与存储介质物理损坏不在本系统的容错假设范围内。
+
+\section{总体架构}
+为保证协议逻辑清晰、故障边界可独立证伪，系统采用“零运行时依赖核心 + 物理抽离的可选教学控制台”分层架构，整体模块关系、持久化边界与证据流向如图~\ref{fig:architecture} 所示。
+
+\ReportFigure{系统总体架构、持久化边界与归档流向}{fig:architecture}{0.89}{figures/fig-2-1-architecture.pdf}
+
+系统核心由四个职责正交的逻辑模块构成：
+\begin{enumerate}
+  \item \textbf{共享契约层}：统一定义客户端操作历史、事务版本历史与实验判定结果等跨模块数据契约，不反向依赖任何协议或存储实现。
+  \item \textbf{Raft 共识子系统}：将纯协议状态机与持久化存储、网络通信解耦；五个节点各自维护独立 SQLite 数据库，互不共享磁盘文件。
+  \item \textbf{MVCC 事务子系统}：以独立进程运行，以追加式预写日志（WAL）作为恢复的唯一事实来源，并以本地物化表承载版本链与历史快照查询。
+  \item \textbf{离线验证子系统}：不介入存储引擎运行，仅读取实验归档的操作与版本历史，独立输出线性化见证、依赖环路及不变量违约定位。
+\end{enumerate}
+
+在状态标识边界上，系统严格隔离了三套逻辑编号域：Raft 日志以绝对索引（\texttt{index}）标识复制顺序；事务 WAL 以日志序列号（\texttt{lsn}）记录物理落盘与撤销链位置；MVCC 可见性以提交序号（\texttt{commitSeq}）界定快照水位。实验演示与自动化故障注入均通过独立命令行入口执行并落盘归档；可选教学控制台独立部署，仅以外围只读采样与归档回放方式展示运行状态，移除该前端不影响核心集群、事务服务与验证器的独立运行。
+
+\section{节点角色与模块划分}
+在复制子系统中，每个 Raft 节点在任意时刻严格处于 Follower、Candidate 或 Leader 三种角色之一，角色转换完全由协议核心状态机驱动：Follower 被动响应日志复制与投票请求，一旦在随机选举超时窗口内未收到合法心跳即转为 Candidate；Candidate 递增任期、为自身投票并广播 \texttt{RequestVote}，获得当前配置多数票后晋升为 Leader；Leader 独占客户端写入入口，负责微批日志落盘、维护各从节点复制进度并处理读屏障请求，一旦在任意 RPC 交互中发现更高任期即立即降级为 Follower。系统各角色与主要模块的状态所有权和边界汇总见表~\ref{tab:modules}。
+
+\ReportTable{角色与模块职责}{tab:modules}{|P{30mm}|Y|Y|Y|}{
+  \hline\rowcolor{ReportTableHead}
+  \ReportCell{角色或模块} & \ReportCell{拥有状态} & \ReportCell{调用或输入} & \ReportCell{状态边界与失败语义} \\ \hline
+  Follower & 持久化的任期、投票记录、日志与快照；内存中的 \texttt{commitIndex} 与 \texttt{lastApplied} & \texttt{RequestVote}、\texttt{AppendEntries}、\texttt{InstallSnapshot} & 校验任期与前序索引，新任期、投票或日志必须先落盘再返回应答 \\ \hline
+  Candidate / Leader & 选票集合；各节点 \texttt{nextIndex} / \texttt{matchIndex}、读屏障与等待写队列 & 选举超时触发、RPC 响应、客户端键值读写请求 & 仅在多数派覆盖当前任期日志后推进提交；失联时写请求返回超时或未知态 \\ \hline
+  事务服务子系统 & 活动事务表、MVCC 版本链、具名锁表、追加式 WAL 与物化状态 & 事务 HTTP 接口、同卷崩溃重启 & 写数据前先落 WAL；重启先完成三阶段恢复再对外开放接口 \\ \hline
+  离线验证子系统 & 线性化回溯搜索状态、事务依赖有向图与业务不变量重放状态 & 归档的客户端历史与事务版本历史 & 纯离线只读分析，不修改存储状态；证据缺失或超限时返回 \texttt{INCONCLUSIVE} \\ \hline
+  实验编排与归档 & 隔离容器编排、故障注入调度与唯一 Run ID 归档上下文 & 独立命令行入口与容器编排配置 & 自动采集原始命令、时间戳、事件流与断言结果，禁止事后篡改 \\ \hline
+  可选教学控制台 & 轮询采样快照、增量推送视图与归档回放游标 & 核心节点只读接口、归档记录与实验命令 & 独立可选前端，不持有协议状态，核心引擎不反向依赖该模块 \\ \hline
+}
+
+\section{数据结构设计}
+为保证协议安全约束与崩溃恢复语义可落到明确的数据字段，表~\ref{tab:data-structures} 汇总了三个方向中最核心的数据结构及其持久化策略。其中 Raft 侧将 \texttt{HardState}、日志条目和快照统一纳入节点本地 SQLite 事务提交，保证在 \texttt{SIGKILL} 场景下不会出现“已投出选票但重启失忆”或“已应答复制但日志丢失”的违规状态；事务侧则以追加式 JSONL 记录每条 \texttt{WalRecord}，特别是为补偿日志（\texttt{CLR}）显式保存 \texttt{undoneLsn} 与 \texttt{undoNextLsn} 指针，使恢复过程本身具备抗二次崩溃的幂等能力；验证侧通过 \texttt{ClientHistory} 显式保留超时写操作的 \texttt{unknown} 语义，避免离线判定强行将不确定写误判为成功或失败。
+
+\ReportTable{核心数据结构设计}{tab:data-structures}{|P{30mm}|Y|Y|}{
+  \hline\rowcolor{ReportTableHead}
+  \ReportCell{数据结构} & \ReportCell{关键字段} & \ReportCell{生命周期与持久化边界} \\ \hline
+  \texttt{HardState} & \texttt{term}, \texttt{votedFor} & 节点独立 SQLite 持久化；任期递增或投票决策必须先提交落盘再发送 RPC 应答 \\ \hline
+  \texttt{Entry}（日志条目） & \texttt{term}, \texttt{command}（\texttt{put}/\texttt{delete}/\texttt{noop}/\texttt{configure}） & 节点独立 SQLite 持久化；绝对索引由日志起始偏移与行位计算，截断冲突后缀时原子删除 \\ \hline
+  \texttt{Snapshot} & \texttt{lastIncludedIndex}, \texttt{lastIncludedTerm}, \texttt{state}, \texttt{membership} & 节点独立 SQLite 持久化；日志压缩时与已覆盖日志删除在同一边界内生效 \\ \hline
+  \texttt{CommittedVersion} & \texttt{key}, \texttt{versionId}, \texttt{creatorTxn}, \texttt{commitSeq}, \texttt{data} & 按 \texttt{commitSeq} 控制 RC/SI 可见性，区分显式 \texttt{null} 与墓碑删除；由 SQLite 物化表持久化 \\ \hline
+  \texttt{WalRecord} & \texttt{lsn}, \texttt{prevLsn}, \texttt{type}（\texttt{BEGIN}、\texttt{UPDATE}、\texttt{COMMIT}、\texttt{CHECKPOINT}、\texttt{CLR}、\texttt{END}） & 追加式 JSONL 文件落盘；\texttt{CLR} 额外携带 \texttt{undoneLsn} 与 \texttt{undoNextLsn} 支撑中断续撤 \\ \hline
+  \texttt{ClientHistory} & \texttt{runId}, \texttt{operationId}, \texttt{invocationNs}, \texttt{responseNs}, \texttt{outcome} & 归档至实验事件流；超时未确认写显式标记为 \texttt{unknown} 交由验证器双分支处理 \\ \hline
+}
+
+\section{核心流程设计}
+\subsection{写入、日志复制与客户端确认}
+客户端发起键值写入或删除请求（\texttt{POST /kv/put} 或 \texttt{/kv/delete}）时，请求仅由当前 Leader 受理，整体提交路径如图~\ref{fig:write-sequence} 所示。为缓解高频并发写场景下的单条落盘开销，Leader 在本地引入微批聚合队列：同一调度窗口内到达的多个写请求由 \texttt{append()} 合并为一次同步 SQLite 事务批量写入当前任期日志，再通过 \texttt{AppendEntries} 并发复制到其余节点。各 Follower 收到请求后，依次校验任期与前序日志（\texttt{prevLogIndex}、\texttt{prevLogTerm}），若存在任期冲突则截断本地冲突后缀并追加新条目，严格遵守“先落 SQLite、后返回 \texttt{success=true} 应答”的持久化顺序。
+
+\ReportFigure{写入、日志复制与客户端确认}{fig:write-sequence}{0.94}{figures/fig-2-2-write-sequence.pdf}
+
+当 Leader 收到从节点的成功应答后，依据自身发送的前序索引与追加条数（\texttt{prevLogIndex} $+$ \texttt{entries.length}）在本地推导并更新该节点的 \texttt{matchIndex}，随即调用 \texttt{advanceCommit} 检查是否存在属于\textbf{当前任期}且已被多数派覆盖的最高索引。这一限制严格遵循 Raft 协议的跨任期提交安全规则\reportcite{ongaro2014raft}：旧任期条目即便已复制到多数节点，也不能被直接提交，而只能随当前任期新条目提交时通过日志匹配性质间接提交。提交索引推进后，状态机按序将命令应用至内存键值表，随后才兑现对应索引的等待写承诺并向客户端返回 HTTP 200 确认。
+
+\subsection{选举超时、投票与故障切换}
+当现任 Leader 遭遇 \texttt{SIGKILL} 崩溃或网络失联时，集群通过随机化选举超时自动触发主节点切换，完整交互过程如图~\ref{fig:recovery-sequence} 所示。为保证故障实验的可重复性，各节点的选举超时随机序列由统一环境变量 \texttt{RAFT\_SEED} 初始化。率先超时的 Follower 调用 \texttt{startElection}，将本地任期递增至 $T+1$、为自身投票并先将 \texttt{HardState} 写入 SQLite，随后向其余节点广播携带自身最新日志坐标（\texttt{lastLogIndex}、\texttt{lastLogTerm}）的 \texttt{RequestVote}。
+
+\ReportFigure{选举超时、投票与故障切换}{fig:recovery-sequence}{0.96}{figures/fig-2-3-election-sequence.pdf}
+
+对端节点在 \texttt{requestVote} 中核对两项前置条件：本任期尚未投给其他候选者，且候选者的日志至少与本地日志一样新（先比较末条日志任期，任期相同时比较日志长度）。满足条件后，节点同样必须先持久化新任期与 \texttt{votedFor} 再返回同意票，防止崩溃重启后在同一任期内发生双投。候选者收齐多数票当选新主后，立即追加并复制一条本任期 \texttt{noop} 日志条目：该条目提交后既间接确认了此前所有已达成多数派的历史前缀，也确立了新主的线性一致读屏障（\texttt{leaderStartIndex}）。原主节点在原数据卷重启后，收到更高任期的 \texttt{AppendEntries} 即自动降级为 Follower，并在日志比对与补齐后使全部五节点收敛至一致的提交摘要。
+
+\subsection{ReadIndex 读屏障与多级读模式}
+单纯在本地状态机直接返回数据会因失联旧主或滞后从节点而读到陈旧值，因此系统实现基于 \texttt{ReadIndex} 协议的线性一致读\reportcite{ongaro2014raft}，同时通过显式模式参数区分三类读路径，如图~\ref{fig:consistent-read} 所示。
+
+\ReportFigure{ReadIndex 心跳确认与读屏障}{fig:consistent-read}{0.94}{figures/fig-2-4-readindex-sequence.pdf}
+
+当客户端向 Leader 发起默认读（\texttt{GET /kv?key=...}），或向 Follower 发起安全从节点读（\texttt{consistency=safe-follower}）时，流程统一经由 Leader 分配单调递增的 \texttt{readId} 并记录当前 \texttt{commitIndex} 作为读水位，随即向所有节点发送携带该 \texttt{readId} 的心跳请求以确认自身领导权尚未被更高任期取代。收到从节点成功应答后，Leader 按原请求附带的 \texttt{readId} 在本地记账更新对应节点的 \texttt{readAck}。仅当三个条件同时成立——（1）本任期 \texttt{noop} 已应用；（2）当前配置的多数派均已完成本次 \texttt{readId} 确认；（3）状态机已应用至目标 \texttt{readIndex}——读屏障才宣告放行。对于 \texttt{safe-follower} 请求，Follower 拿到 Leader 返回的 \texttt{readIndex} 后还需等待本地应用水位追平该索引，再读取本地状态机返回，既保证了线性一致性又分摊了主节点的读响应开销。
+
+相对地，在 3–2 网络分区的少数派一侧，失联旧主与少数派从节点均无法凑齐多数派心跳确认，因此默认读与 \texttt{safe-follower} 读会被明确拒绝并返回 HTTP 503（\texttt{NO\_QUORUM}）；仅当调用方显式指定 \texttt{consistency=stale} 时，从节点才直接返回本地已应用值及应用水位，用于在实验中直观对照强一致读与陈旧读的边界。
+
+\section{已知失效边界}
+任何分布式系统的正确性承诺都只在明确的前提假设内成立。表~\ref{tab:failure-boundaries} 在设计阶段即提前锁定了四类已知失效边界（L1–L4），并注明其触发条件、外在表现及当前系统的缓解方式或未覆盖范围；第 4 章的破坏实验与离线验证将逐一围绕这些边界展开检验。
+
+\ReportTable{已知失效边界与适用范围}{tab:failure-boundaries}{|P{9mm}|Y|Y|Y|}{
+  \hline\rowcolor{ReportTableHead}
+  \ReportCell{编号} & \ReportCell{触发条件} & \ReportCell{系统表现与影响} & \ReportCell{当前缓解手段与未覆盖边界} \\ \hline
+  L1 & 多数派节点不可达（如 3–2 分区少数侧或 $\ge 3$ 节点同时宕机） & 新写入无法提交、强一致读被拒绝；已发往失联旧主的在途写可能超时返回 \texttt{unknown} & 多数派一侧维持读写可用；超时写显式标为 \texttt{unknown} 避免误判；当前分区以应用层 RPC 阻断模拟，未引入内核丢包抖动 \\ \hline
+  L2 & 事务服务持久化卷物理损坏或文件丢失 & 单节点无法从 WAL 与 SQLite 恢复已提交版本 & 实验验证覆盖进程 \texttt{SIGKILL} 后的原卷重启（T01、T03），不覆盖磁盘介质损坏或跨节点复制容灾 \\ \hline
+  L3 & 快照隔离（SI）下多个并发事务跨键读取同一旧快照并修改不同键 & 即使各自无写写冲突，仍可能产生读写反依赖环并破坏跨键业务不变量（写偏斜） & 提供应用层具名锁（冲突返回 \texttt{409 LOCK\_CONFLICT} 后刷新快照重试），未在引擎内核实现完整可串行化快照隔离（SSI） \\ \hline
+  L4 & 客户端历史记录不完整、缺少单调时钟偏序或回溯搜索达到状态/时间上限 & 离线验证器无法证明历史合法或非法 & 保守返回 \texttt{INCONCLUSIVE} 并保留采集边界与失败前缀（见 R03 与 V01），不通过放宽判据制造伪 \texttt{PASS} \\ \hline
+}
