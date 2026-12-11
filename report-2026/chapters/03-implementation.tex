@@ -39,7 +39,7 @@ Raft 共识层采用纯事件驱动的协议核心，将定时器、客户端命
 
 图~\ref{fig:txn-recovery} 结合真实实验 B04（T03）的日志序列，完整展示了 MVCC 版本链可见性与二次崩溃续撤轨迹。
 
-\ReportFigure{MVCC 版本链、WAL 与同卷恢复轨迹}{fig:txn-recovery}{0.98}{figures/fig-3-1-txn-recovery.pdf}
+\ReportFigure{MVCC 版本链、WAL 与同卷恢复轨迹}{fig:txn-recovery}{0.98}{figures/fig-3-1-txn-recovery.png}
 
 \subsection{验证与选型}
 离线验证子系统面向实验归档提供三类相互正交的自动化检查器，不依赖待测集群在线运行：

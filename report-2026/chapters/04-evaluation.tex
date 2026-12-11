@@ -31,7 +31,7 @@
 \section{破坏实验}
 为检验系统在进程崩溃与网络分裂下的真实容错能力，本项目设计并执行了覆盖复制与事务两大引擎的多组破坏实验，故障拓扑与崩溃注入点如图~\ref{fig:fault-injection} 所示，各实验的事前可证伪判据与归档判决汇总于表~\ref{tab:fault-tests}。
 
-\ReportFigure{五节点破坏拓扑与事务服务注入点}{fig:fault-injection}{0.78}{figures/fig-4-1-fault-injection.pdf}
+\ReportFigure{五节点破坏拓扑与事务服务注入点}{fig:fault-injection}{0.78}{figures/fig-4-1-fault-injection.png}
 
 \ReportTable{破坏实验故障动作、事前判据与归档结果}{tab:fault-tests}{|P{12mm}|Y|Y|P{33mm}|}{
   \hline\rowcolor{ReportTableHead}
@@ -89,7 +89,7 @@
   \item \textbf{L4（采集与判定解耦及规模范围）}：R03（A07）在采集阶段刻意保留 \texttt{INCONCLUSIVE} 判决，不将历史采集与正确性证明混为一谈，而是把原始单调时间戳事件流移交离线验证器 V01（C01、C02）独立裁决。此外，本章全部 Raft 性能测量均在默认五节点规模（$N=5$）下完成，未额外开展三节点规模的横向性能对比；E4B（A15）中的六节点配置仅服务于联合共识成员变更验证，不纳入五节点吞吐与延迟统计。
 \end{enumerate}
 
-\ReportFigure{事务依赖环与具名锁对照}{fig:verification-cycle}{0.98}{figures/fig-4-2-verification-cycle.pdf}
+\ReportFigure{事务依赖环与具名锁对照}{fig:verification-cycle}{0.98}{figures/fig-4-2-verification-cycle.png}
 
 \section{与基线对拍}
 为检验系统在强弱一致路径与正反例场景下的真实分辨能力，表~\ref{tab:baseline-comparison} 组织了五组同一操作序列或同源历史下的内部基线对照实验，将弱一致路径及已知非法调度作为对照基线，与本系统的安全路径和离线检查器逐项比对。需要说明的是，本节采用同源历史与强弱模式内部对拍以直接复现语义差异，尚未额外接入外部独立单机 SQLite 或第三方参考实现做跨引擎结果对拍。
