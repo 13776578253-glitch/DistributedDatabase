@@ -1,0 +1,72 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{ctex}
+\usepackage{fontspec}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\IfFontExistsTF{SimSun}{
+  \setCJKmainfont[BoldFont=SimHei]{SimSun}
+  \setCJKfamilyfont{hei}[BoldFont=SimHei]{SimHei}
+}{
+  \setCJKmainfont[Extension=.otf,BoldFont=FandolSong-Bold]{FandolSong-Regular}
+  \setCJKfamilyfont{hei}[Extension=.otf]{FandolHei-Regular}
+}
+\newcommand{\Hei}{\CJKfamily{hei}\bfseries}
+
+\definecolor{cBlue}{HTML}{1D4ED8}
+\definecolor{cTeal}{HTML}{0F766E}
+\definecolor{cAmber}{HTML}{B45309}
+\definecolor{cRed}{HTML}{B91C1C}
+\definecolor{cSlate}{HTML}{334155}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  tx/.style={circle, draw=#1, fill=#1!10, line width=0.95pt, minimum size=1.42cm, align=center, font=\scriptsize},
+  edge/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.85pt, draw=#1},
+  rw/.style={-{Stealth[length=5.5pt,width=4.2pt]}, line width=1.1pt, dashed, draw=cRed},
+  lbl/.style={fill=white, draw=#1!65, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize, align=center},
+]
+
+% === Left: Unlocked SI Write Skew Cycle (C04 / V02) ===
+\node[font=\footnotesize\Hei, text=cRed, anchor=west] at (-0.2, 5.15) {(a) 无锁 SI 写偏斜（C04 检出双边 RW 环，\texttt{FAIL}）};
+
+\node[tx=cBlue] (t2) at (3.45, 4.05) {{\Hei txn-2}\\{\tiny\texttt{seq=1}}\\{\tiny init(T,T)}};
+\node[tx=cRed]  (t3) at (0.85, 0.95) {{\Hei txn-3}\\{\tiny\texttt{seq=2}}\\{\tiny alice:=F}};
+\node[tx=cRed]  (t4) at (6.05, 0.95) {{\Hei txn-4}\\{\tiny\texttt{seq=3}}\\{\tiny bob:=F}};
+
+% WW/WR edges from txn-2 (high above the RW loop!)
+\draw[edge=cBlue] (t2.south west) -- node[lbl=cBlue, xshift=-0.85cm, yshift=0.30cm]{\texttt{WW(alice)}\\ \texttt{WR(bob:txn-2:2)}} (t3.north);
+\draw[edge=cBlue] (t2.south east) -- node[lbl=cBlue, xshift=0.85cm, yshift=0.30cm]{\texttt{WW(bob)}\\ \texttt{WR(alice:txn-2:1)}} (t4.north);
+
+% Red dashed RW cycle between txn-3 and txn-4: wide separation, both labels 100% visible!
+\draw[rw] (t3.east) to[bend left=24] node[lbl=cRed, above=2pt]{\texttt{RW(bob: txn-2:2 $\to$ txn-4:1)}} (t4.west);
+\draw[rw] (t4.south west) to[bend left=24] node[lbl=cRed, below=2pt]{\texttt{RW(alice: txn-2:1 $\to$ txn-3:1)}} (t3.south east);
+
+\node[draw=cRed!70, fill=cRed!6, rounded corners=2.5pt, font=\scriptsize, inner sep=4.5pt, text width=6.65cm, align=left] at (3.45, -1.35)
+  {{\Hei C06（V03）业务违约定位：}\texttt{txn-4 (commitSeq=3)} 提交后 \texttt{alice=false (txn-3:1)}、\texttt{bob=false (txn-4:1)}，在岗人数降至 0。};
+
+% === Divider ===
+\draw[draw=cSlate!35, line width=0.6pt] (7.25, 5.35) -- (7.25, -1.95);
+
+% === Right: Named Lock Guarded Acyclic DAG (C04 / V02) ===
+\node[font=\footnotesize\Hei, text=cTeal, anchor=west] at (7.65, 5.15) {(b) 具名锁 \texttt{"on-call"} 对照（C04 判无环，\texttt{PASS}）};
+
+\node[tx=cTeal] (t5) at (10.75, 4.05) {{\Hei txn-5}\\{\tiny\texttt{seq=4}}\\{\tiny init(T,T)}};
+\node[tx=cTeal] (t6) at (8.45,  0.95) {{\Hei txn-6}\\{\tiny\texttt{seq=5}}\\{\tiny alice:=F}};
+\node[tx=cTeal] (t7) at (13.05, 0.95) {{\Hei txn-7}\\{\tiny 重试读新快照}\\{\tiny 放弃请假}};
+
+\draw[edge=cTeal] (t5.south west) -- node[lbl=cTeal, xshift=-0.80cm, yshift=0.30cm]{\texttt{WW(alice)}\\ \texttt{WR(bob:txn-5:2)}} (t6.north);
+\draw[edge=cTeal, line width=1.0pt] (t6.east) -- node[lbl=cTeal, above=4pt]{\texttt{WR(alice: txn-6:1)}} (t7.west);
+
+% Conflict retry box placed cleanly above txn-7 with zero crossing edges!
+\node[draw=cAmber!75, fill=cAmber!8, rounded corners=2.5pt, font=\scriptsize, inner sep=4pt, align=center] (retry) at (13.05, 2.85)
+  {并发争锁失败\\\texttt{409 LOCK\_CONFLICT}\\退避后以新快照重试};
+\draw[-{Stealth[length=4.5pt,width=3.6pt]}, dashed, draw=cAmber, line width=0.75pt] (retry.south) -- (t7.north);
+
+\node[draw=cTeal!70, fill=cTeal!6, rounded corners=2.5pt, font=\scriptsize, inner sep=4.5pt, text width=6.15cm, align=left] at (10.75, -1.35)
+  {{\Hei 检查器判定：}V02 子图边集无环（\texttt{cycle=[]}）；V03 核验全部 3 次提交均保持至少 1 人在岗（\texttt{PASS}）。};
+
+\end{tikzpicture}
+\end{document}

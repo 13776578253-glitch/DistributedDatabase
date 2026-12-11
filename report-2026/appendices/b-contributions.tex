@@ -1,0 +1,14 @@
+\chapter{团队分工}
+本项目按方向一（复制与共识）、方向三（事务与恢复）、方向四（一致性验证与文档收口）划分三位成员的模块职责与交付范围，如表~\ref{tab:contributions} 所示。表内代码量按三份课程交付包对应批次（成员 A：批次 0、1、4b；成员 B：批次 2、4c；成员 C：批次 3、4a、4d）中全部代码与样式文件（\texttt{.ts/.tsx/.js/.mjs/.css/.html}，含测试与实验脚本物理行、不含归档数据与锁文件）统计得出。
+
+\ReportTable{团队模块分工、复现范围与代码量统计}{tab:contributions}{|P{10mm}|P{16mm}|P{16mm}|Y|Y|P{20mm}|}{
+  \hline\rowcolor{ReportTableHead}
+  \ReportCell{成员} & \ReportCell{姓名} & \ReportCell{学号} & \ReportCell{负责模块与交付批次} &
+  \ReportCell{可独立复现实验} & \ReportCell{代码量（行）} \\ \hline
+  A & \ReportLeaderName & \ReportLeaderID & 工程基础、共享契约、Raft 共识核心与扩展、容器实验脚本、Raft 教学视图（0、1、4b） &
+  A01–A15（SMOKE、R01–R04、E0–E2、E3B、E4B） & 4,653 \\ \hline
+  B & \ReportMemberOneName & \ReportMemberOneID & MVCC 多版本引擎、追加式 WAL、ARIES 三阶段与 CLR 续撤恢复、事务实验与视图（2、4c） &
+  B01–B04（T01、T02、T03） & 2,376 \\ \hline
+  C & \ReportMemberTwoName & \ReportMemberTwoID & 线性化/依赖图/不变量离线验证器、教学控制台底座、合规门禁与项目文档（3、4a、4d） &
+  C01–C06（V01、V02、V03） & 2,638 \\ \hline
+}

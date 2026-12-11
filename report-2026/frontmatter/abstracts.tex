@@ -1,0 +1,24 @@
+\ReportHeading{22}{摘\quad 要}
+单节点存储在进程崩溃或网络故障下易出现服务中断与状态回退，而缺乏独立验证手段的分布式原型难以证伪极端并发下的正确性。本文面向容器强杀与双向 RPC 网络分区故障模型，围绕复制与共识、事务与恢复、验证与选型三个方向，设计并实现了一套零第三方运行时依赖的实验型分布式数据库系统，并配套可物理剥离的教学可视化控制台。
+
+在机制实现上，五节点 Raft 集群提供固定种子选举超时、微批聚合与先落盘后应答的 SQLite 持久化、跨任期提交安全、ReadIndex 多级读、快照压缩与联合共识成员变更；独立 MVCC 事务服务提供读已提交与快照隔离、具名锁防写偏斜、历史快照读，以及依托 WAL 与补偿日志（CLR）的抗二次崩溃 ARIES 恢复；离线验证器依据归档历史完成线性化回溯、依赖图判环与业务不变量重放。
+
+基于 25 组正式归档（含 5 类容器级破坏实验）的实测观测显示：在 A12 16 并发 128 次批写下，五节点集群吞吐 425.19 次/秒、P50 延迟 26.67 ms、P99 延迟 53.39 ms；A04 主节点强杀后选主 829.60 ms（低于 8,000 ms 门限），旧主同卷重启于 2800.00 ms 收敛；事务服务历经六类崩溃点（7 次重启）及 CLR 落盘后二次强杀均无损还原；离线检查器准确辨别了全部正反例与写偏斜环。
+
+综上，系统在明确界定的 CP 分区取舍、单卷事务容灾与五节点实测范围内实现了可复现、可证伪的端到端验证，全部量化观测均可通过附录证据索引溯源核对。
+
+\vspace{12bp}
+\noindent\ReportLabel{关键词：}分布式数据库；Raft 共识；MVCC 与 ARIES 恢复；一致性验证
+
+\vspace{24bp}
+\ReportHeading{18}{Abstract}
+Single-node storage engines risk downtime and rollback under process crashes or network faults, while distributed prototypes without independent checkers cannot falsify subtle concurrency bugs. Under containerized \texttt{SIGKILL} and bidirectional RPC partition fault models, this report presents a dependency-free experimental distributed database covering replication and consensus, transactions and recovery, and consistency verification with architectural comparison, paired with a decoupled teaching console.
+
+A five-node Raft key-value cluster implements seeded election timeouts, micro-batched SQLite persistence before acknowledgment, cross-term commit safety, ReadIndex linearizable and multi-mode reads, log snapshotting, and joint-consensus membership changes. An independent MVCC service supports Read Committed and Snapshot Isolation, named locks against write skew, historical reads, and ARIES three-phase recovery with Compensation Log Records (CLRs) resilient to repeated crashes. Offline checkers verify archived histories via linearizability search, dependency cycle detection, and invariant replay.
+
+Across 25 archived runs spanning five container-level fault scenarios, run A12 observes 425.19 ops/s throughput with 26.67 ms median and 53.39 ms P99 latency under 16-way concurrent writes, while run A04 observes an 829.60 ms leader failover (within an 8,000 ms bound) and 2800.00 ms convergence upon restart. The transaction service recovers cleanly across six crash points (seven restarts) and interrupted-undo restarts, while offline checkers isolate all counterexamples and write-skew cycles.
+
+Overall, the system achieves reproducible, falsifiable verification within documented CP, single-volume, and five-node boundaries, with every reported measurement traceable via the appendix evidence index.
+
+\vspace{12bp}
+\noindent\ReportLabel{Key words:} Distributed Database; Raft Consensus; MVCC and ARIES Recovery; Consistency Verification
