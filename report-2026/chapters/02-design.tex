@@ -71,7 +71,7 @@
 
 \ReportFigure{写入、日志复制与客户端确认}{fig:write-sequence}{0.94}{figures/fig-2-2-write-sequence.png}
 
-当 Leader 收到从节点的成功应答后，依据自身发送的前序索引与追加条数（\texttt{prevLogIndex} $+$ \texttt{entries.length}）在本地推导并更新该节点的 \texttt{matchIndex}，随即调用 \texttt{advanceCommit} 检查是否存在属于\textbf{当前任期}且已被多数派覆盖的最高索引。这一限制严格遵循 Raft 协议的跨任期提交安全规则\reportcite{ongaro2014raft}：旧任期条目即便已复制到多数节点，也不能被直接提交，而只能随当前任期新条目提交时通过日志匹配性质间接提交。提交索引推进后，状态机按序将命令应用至内存键值表，随后才兑现对应索引的等待写承诺并向客户端返回 HTTP 200 确认。
+当 Leader 收到从节点的成功应答后，依据自身发送的前序索引与追加条数（\texttt{prevLogIndex} $+$ \texttt{entries.\allowbreak length}）在本地推导并更新该节点的 \texttt{matchIndex}，随即调用 \texttt{advanceCommit} 检查是否存在属于\textbf{当前任期}且已被多数派覆盖的最高索引。这一限制严格遵循 Raft 协议的跨任期提交安全规则\reportcite{ongaro2014raft}：旧任期条目即便已复制到多数节点，也不能被直接提交，而只能随当前任期新条目提交时通过日志匹配性质间接提交。提交索引推进后，状态机按序将命令应用至内存键值表，随后才兑现对应索引的等待写承诺并向客户端返回 HTTP 200 确认。
 
 \subsection{选举超时、投票与故障切换}
 当现任 Leader 遭遇 \texttt{SIGKILL} 崩溃或网络失联时，集群通过随机化选举超时自动触发主节点切换，完整交互过程如图~\ref{fig:recovery-sequence} 所示。为保证故障实验的可重复性，各节点的选举超时随机序列由统一环境变量 \texttt{RAFT\_SEED} 初始化。率先超时的 Follower 调用 \texttt{startElection}，将本地任期递增至 $T+1$、为自身投票并先将 \texttt{HardState} 写入 SQLite，随后向其余节点广播携带自身最新日志坐标（\texttt{lastLogIndex}、\texttt{lastLogTerm}）的 \texttt{RequestVote}。

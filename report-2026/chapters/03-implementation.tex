@@ -54,7 +54,7 @@ Raft 共识层采用纯事件驱动的协议核心，将定时器、客户端命
 \section{关键代码说明}
 为将第 2 章核心流程与第 4 章实验证据直接锚定到源码实现，表~\ref{tab:code-anchors} 汇总了三个方向中最关键的五处函数位置；下文进一步精选其中四段最具代表性的核心逻辑（每段均不超过 25 行，全稿代码占比严格控制在 20\% 以内）说明其前置条件、状态不变量与验证入口。
 
-\ReportTable{关键代码实现与实验验证对应关系}{tab:code-anchors}{|P{20mm}|p{46mm}|Y|}{
+\ReportTable{关键代码实现与实验验证对应关系}{tab:code-anchors}{|P{20mm}|>{\raggedright\arraybackslash}p{46mm}|Y|}{
   \hline\rowcolor{ReportTableHead}
   \ReportCell{主题} & \ReportCell{文件与核心函数} & \ReportCell{核心不变量与核验归档} \\ \hline
   跨任期提交 &
