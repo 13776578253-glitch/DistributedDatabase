@@ -1,5 +1,5 @@
 \chapter{AI 使用明细}
-本附录与代码仓库中的 \texttt{AI\_USAGE.md} 保持一致，如实记录项目各阶段 AI 辅助工具的使用范围、人工采纳修订情况与独立工程验证依据（表~\ref{tab:ai-usage}）。项目全部协议正确性与实验结论均以源码、确定性单元测试、真实容器故障实验及附录~\ref{app:evidence} 归档记录为准，不将 AI 输出直接作为正确性证明；成员个人工具版本与复核签名留于表~\ref{tab:ai-self-review} 待提交前补录。
+本附录与代码仓库中的 \texttt{AI\_USAGE.md} 保持一致，如实记录项目各阶段 AI 辅助工具的使用范围、人工采纳修订情况与独立工程验证依据（表~\ref{tab:ai-usage}），并逐人汇总成员工具使用与复核确认明细（表~\ref{tab:ai-self-review}）。项目全部协议正确性与实验结论均以源码、确定性单元测试、真实容器故障实验及附录~\ref{app:evidence} 归档记录为准，不将 AI 输出直接作为正确性证明。
 
 \ReportTable{项目级 AI 辅助范围、人工修订与独立验证依据}{tab:ai-usage}{|P{22mm}|Y|Y|Y|}{
   \hline\rowcolor{ReportTableHead}
@@ -16,7 +16,7 @@
   \hline\rowcolor{ReportTableHead}
   \ReportCell{成员} & \ReportCell{工具与版本、使用环节} & \ReportCell{输入摘要与采纳范围} &
   \ReportCell{本人如何复核} & \ReportCell{对应提交或模块} \\ \hline
-  A（陈清源） & [待填] & [待填] & [待填] & [待填] \\ \hline
-  B（步星辰） & [待填] & [待填] & [待填] & [待填] \\ \hline
-  C（唐浩力） & [待填] & [待填] & [待填] & [待填] \\ \hline
+  A（陈清源） & Gemini / GPT；工程骨架、Raft 核心与扩展、实验脚本、报告润色 & 输入协议约束与故障场景；部分采纳状态机与适配草案，人工重写先落盘后回包、跨任期提交与联合共识收口 & 逐行核查 \texttt{node.ts}、运行 35 项 Raft 单测、复现归档 A01–A15 并完成答辩代码解释 & \texttt{a56bfdd}、\texttt{e1b87b8}、\texttt{83706be}（\texttt{src/raft/} 等） \\ \hline
+  B（步星辰） & Gemini / GPT；MVCC 版本链、JSONL WAL 与 ARIES 恢复排障 & 输入隔离语义、故障点与恢复断言；部分采纳 WAL 编解码骨架，人工修正墓碑与 \texttt{null} 区分及 CLR 续撤幂等性 & 核对 \texttt{mvcc.ts} 与 \texttt{recovery.ts} 恢复轨迹、运行 21 项事务单测并复核归档 B01–B04 & \texttt{c48be4c}（\texttt{src/transaction/} 等） \\ \hline
+  C（唐浩力） & Gemini / GPT；离线验证器算法、教学控制台底座与 CI 文档整理 & 输入线性化/依赖图模型与契约；采纳搜索建图实现，人工核验 \texttt{unknown} 双分支与 \texttt{INCONCLUSIVE} 策略并抽离 \texttt{console/} & 运行 10 项验证单测、6 项控制台单测与合规门禁，逐项核验归档 C01–C06 正反例输出 & \texttt{581afa6}、\texttt{8644d9e}、\texttt{b414ea2}（\texttt{src/verification/} 等） \\ \hline
 }
